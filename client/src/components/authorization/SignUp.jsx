@@ -1,50 +1,48 @@
 import { Link, useNavigate } from 'react-router'
-import { useDispatch, useSelector } from 'react-redux'
 import { useState } from "react";
-import { setUsers } from '../../features/users/usersSlice'
-import { v4 as uuidv4 } from 'uuid';
+import { registerUser } from "../../services/userServices";
 
 const SignUp = () => {
-    const dispatch = useDispatch()
     const navigate = useNavigate()
-    const userList = useSelector(state => state.users.value)
     const [errors, setErrors] = useState({});
-    const handleSubmit = (event) => {
+
+    const handleSubmit = async (event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget)
-        const firstName = formData.get('firstName')?.trim()
-        const lastName = formData.get('lastName')?.trim()
+        const firstname = formData.get('firstname')?.trim()
+        const lastname = formData.get('lastname')?.trim()
         const phone = formData.get('phone')?.trim()
         const email = formData.get('email')?.trim().toLowerCase()
         const password = formData.get('password')
-        const confirmPassword = formData.get('confirm-password')
+        const confirmpassword = formData.get('confirmpassword')
         const newErrors = {}
 
-        if (!firstName) {
-            newErrors.firstName = 'First name is required'
+        if (!firstname) {
+            newErrors.firstname = 'First name is required'
         }
-        if (!lastName) {
-            newErrors.lastName = 'Last name is required'
+
+        if (!lastname) {
+            newErrors.lastname = 'Last name is required'
         }
+
         if (!phone) {
             newErrors.phone = 'Phone is required'
-        } else if (userList.some(user => user.phone?.trim() === phone)) {
-            newErrors.phone = 'An account with this phone number already exists'
         }
+
         if (!email) {
             newErrors.email = 'Email is required'
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             newErrors.email = 'Enter a valid email address'
-        } else if (userList.some(user => user.email?.toLowerCase() === email)) {
-            newErrors.email = 'An account with this email already exists'
         }
+
         if (!password) {
             newErrors.password = 'Password is required'
         } else if (password.length < 8) {
             newErrors.password = 'Password must be at least 8 characters'
         }
-        if (password !== confirmPassword) {
-            newErrors.confirmPassword = 'Passwords do not match'
+
+        if (password !== confirmpassword) {
+            newErrors.confirmpassword = 'Passwords do not match'
         }
 
         setErrors(newErrors)
@@ -53,32 +51,23 @@ const SignUp = () => {
             return
         }
 
-        dispatch(setUsers({
-            id: uuidv4(),
-            firstName,
-            lastName,
-            email,
-            phone,
-            password,
-            role: 'customer',
-            status: 'active',
-            profile: {
-                "avatar": "",
-                "gender": null,
-                "dateOfBirth": null,
-                "address": {
-                    "street": "",
-                    "city": "",
-                    "state": "",
-                    "postalCode": "",
-                    "country": ""
-                },
-                "wishlist": [],
-                "cartId": "",
-                "orderIds": []
-            }
-        }))
-        navigate('/login')
+        try {
+            const response = await registerUser({
+                firstname,
+                lastname,
+                email,
+                phone,
+                password,
+                confirmpassword
+            });
+            console.log('User registered successfully:', response);
+            navigate('/login', {
+                state: { identifier: response.data.email }
+            });
+        } catch (error) {
+            // Handle registration error
+            console.error('Error registering user:', error);
+        }
     }
 
     return (
@@ -113,18 +102,18 @@ const SignUp = () => {
                         <div className="max-w-[390px] mx-auto w-full">
                             <form className="space-y-6" onSubmit={handleSubmit}>
                                 <div>
-                                    <label htmlFor="firstName"
+                                    <label htmlFor="firstname"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">First name</label>
-                                    <input type="text" id="firstName" name="firstName" placeholder="John" required
+                                    <input type="text" id="firstname" name="firstname" placeholder="John" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
-                                    {errors.firstName && (<p className="text-red-500 text-sm">{errors.firstName}</p>)}
+                                    {errors.firstname && (<p className="text-red-500 text-sm">{errors.firstname}</p>)}
                                 </div>
                                 <div>
-                                    <label htmlFor="lastName"
+                                    <label htmlFor="lastname"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Last Name</label>
-                                    <input type="text" id="lastName" name="lastName" placeholder="Doe" required
+                                    <input type="text" id="lastname" name="lastname" placeholder="Doe" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
-                                    {errors.lastName && (<p className="text-red-500 text-sm">{errors.lastName}</p>)}
+                                    {errors.lastname && (<p className="text-red-500 text-sm">{errors.lastname}</p>)}
                                 </div>
                                 <div>
                                     <label htmlFor="phone"
@@ -148,12 +137,12 @@ const SignUp = () => {
                                     {errors.password && (<p className="text-red-500 text-sm">{errors.password}</p>)}
                                 </div>
                                 <div>
-                                    <label htmlFor="confirm-password"
+                                    <label htmlFor="confirmpassword"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Confirm
                                         password</label>
-                                    <input type="password" id="confirm-password" name="confirm-password" placeholder="••••••••" required
+                                    <input type="password" id="confirmpassword" name="confirmpassword" placeholder="••••••••" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
-                                    {errors.confirmPassword && (<p className="text-red-500 text-sm">{errors.confirmPassword}</p>)}
+                                    {errors.confirmpassword && (<p className="text-red-500 text-sm">{errors.confirmpassword}</p>)}
                                 </div>
 
                                 <div className="flex items-start flex-wrap gap-2">

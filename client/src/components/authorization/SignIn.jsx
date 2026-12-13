@@ -1,51 +1,56 @@
-import { Link, useNavigate } from 'react-router'
-import { useSelector, useDispatch } from 'react-redux'
+import { Link, useNavigate, useLocation } from 'react-router'
+import { useDispatch } from 'react-redux'
 import { useState } from 'react'
 import Cookies from 'js-cookie'
 import { setUser } from '../../features/auth/authSlice'
 import { Navigate } from 'react-router';
+import { loginUser, checkUserExists } from '../../services/userServices'
 
 const SignIn = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const userList = useSelector(state => state.users.value)
-    const [isUsers, setIsUsers] = useState(false)
-    const [mobileOrEmail, setmobileOrEmail] = useState('')
+    const location = useLocation();
+    const [showPassword, setShowPassword] = useState(false)
+    const [mobileOrEmail, setMobileOrEmail] = useState(location.state?.identifier ?? '');
     const [password, setPassword] = useState('')
     const [errorMsg, setErrorMsg] = useState('')
 
     const isLoggedIn = Cookies.get('loginProfile') ? true : false
 
-    const onIsUsers = () => {
-        const user = userList.some(user => user.email === mobileOrEmail || user.phone === mobileOrEmail)
-        if (mobileOrEmail !== null && mobileOrEmail !== '' && user) {
-            setIsUsers(user)
-        } else {
-            setIsUsers(user)
-            navigate('/signup')
+    const onIsUsers = async () => {
+        if (!mobileOrEmail.trim()) {
+            setErrorMsg('Enter your email or phone number')
+            return
+        }
+
+        try {
+            const response = await checkUserExists(mobileOrEmail.trim())
+            if (response.data) {
+                setErrorMsg('')
+                setShowPassword(true)
+            }
+        } catch (error) {
+            setErrorMsg(error?.message || 'Unable to check user')
         }
     }
 
-    const onMobileOrEmail = (event) => {
-        setmobileOrEmail(event.target.value)
-    }
+    const onLogin = async () => {
 
-    const onCheckPassword = (event) => {
-        setPassword(event.target.value)
-    }
+        if (!password) {
+            setErrorMsg('Enter your password')
+            return
+        }
 
-    const onLogin = () => {
+        try {
+            const response = await loginUser({
+                identifier: mobileOrEmail.trim(),
+                password,
+            })
 
-        const loggedInUser = userList.find(user =>
-            (user.email === mobileOrEmail || user.phone === mobileOrEmail) && user.password === password
-        )
-
-        if (loggedInUser) {
+            const loggedInUser = response.data
             const loginProfile = {
-                id: loggedInUser.id,
-                firstName: loggedInUser.firstName,
-                lastName: loggedInUser.lastName,
-                email: loggedInUser.email,
+                firstName: loggedInUser.firstname,
+                lastName: loggedInUser.lastname,
                 role: loggedInUser.role,
             }
 
@@ -53,15 +58,23 @@ const SignIn = () => {
 
             dispatch(setUser(loginProfile))
 
-            if(loginProfile.role === 'admin'){
+            if (loginProfile.role === 'admin') {
                 navigate('/admin/products')
             } else {
                 navigate('/')
             }
             setErrorMsg("")
-        }else{
-            setErrorMsg("User Name and Password Doesn't Match")
+        } catch (error) {
+            setErrorMsg(error?.message || 'Email/phone or password is incorrect')
         }
+    }
+
+    const onMobileOrEmail = (event) => {
+        setMobileOrEmail(event.target.value)
+    }
+
+    const onCheckPassword = (event) => {
+        setPassword(event.target.value)
     }
 
     return (
@@ -115,14 +128,14 @@ const SignIn = () => {
                                             <input onChange={onMobileOrEmail} value={mobileOrEmail} type="text" id="mobileOrEmail" placeholder="Enter mobile number or email"
                                                 className="h-10.75 flex-1 border border-[#d7e4f1] rounded-md px-4 py-3 text-[14px] text-[#456789] outline-none focus:border-[#087BFF] focus:ring-2 focus:ring-[#087BFF]/10" />
                                         </>
-                                        {isUsers && (<>
+                                        {showPassword && (<>
                                             <label htmlFor="txtPassword">Enter password</label>
                                             <input onChange={onCheckPassword} type="password" id="txtPassword" placeholder="Enter password"
                                                 className="h-10.75 flex-1 border border-[#d7e4f1] rounded-md px-4 py-3 text-[14px] text-[#456789] outline-none focus:border-[#087BFF] focus:ring-2 focus:ring-[#087BFF]/10" />
                                         </>)}
                                         <p className='text-red-600 text-sm'>{errorMsg}</p>
-                                        <button type="button" onClick={isUsers ? onLogin : onIsUsers} className="mt-3 w-full h-10.75 bg-[#087BFF] hover:bg-[#006ee8] text-white text-[14px] font-semibold rounded-md transition duration-200 cursor-pointer">
-                                            {isUsers ? 'Login' : 'Continue'}
+                                        <button type="button" onClick={showPassword ? onLogin : onIsUsers} className="mt-3 w-full h-10.75 bg-[#087BFF] hover:bg-[#006ee8] text-white text-[14px] font-semibold rounded-md transition duration-200 cursor-pointer">
+                                            {showPassword ? 'Login' : 'Continue'}
                                         </button>
                                     </div>
                                 </form>

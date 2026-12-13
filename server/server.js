@@ -1,17 +1,25 @@
 
 require("dotenv").config();
+const dns = require('node:dns')
+dns.setServers(['8.8.8.8', '1.1.1.1'])
 const express = require('express')
+const connectDB = require('./config/dbconnection');
+const authRouter = require("./router/authRouter");
+const cookieParser = require('cookie-parser')
 
 const app = express()
 
 const PORT = process.env.PORT
 
-const startServer = () => {
-    app.use(express.json())
-
+const startServer = async () => {
+    
+    await connectDB()
     app.get("/", (req, res) => {
         res.send('Hello, Welcome to vishalatha cart')
     })
+    app.use(express.json())
+    app.use(cookieParser())
+    app.use('/api',authRouter)
 
     app.listen(PORT, (req, res) => {
         console.log(`Server running http://localhost:${PORT}`)
