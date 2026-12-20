@@ -5,7 +5,8 @@ import { toggleCategory, setProducts } from '../../features/products/productsSli
 import { Link } from 'react-router';
 import { useState, useEffect } from 'react'
 import { IoMdSearch } from "react-icons/io";
-import { getAllProducts, deleteProduct } from '../../services/adminServices';
+import { getAllProducts } from '../../services/commonServices';
+import { deleteProduct } from '../../services/adminServices';
 
 
 const AdminProduct = () => {

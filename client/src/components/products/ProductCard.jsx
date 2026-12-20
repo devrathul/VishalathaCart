@@ -7,14 +7,6 @@ import Rating from "../common/Rating"
 import Cookies from 'js-cookie'
 import { v4 as uuidv4 } from 'uuid';
 
-
-
-const productImages = import.meta.glob('../../assets/images/**/*', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-})
-
 const ProductCard = ({ products, showRemoveAction = false }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
@@ -22,12 +14,8 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
     const user = useSelector(state => state.auth.user)
 
     const isWishlisted = wishlistIds.includes(products.id)
-    const imageUrl = products.image?.startsWith('/')
-        ? products.image
-        : productImages[`../../assets/images/${products.image}`]
 
     const isLoggedIn = Cookies.get('loginProfile') ? true : false
-
 
     const handleWishlistClick = () => {
         if (isLoggedIn) {
@@ -75,7 +63,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                     </div>
                     <Link to={`/product/${products.id}`} className="flex flex-col items-center gap-3">
                         <img
-                            src={imageUrl}
+                            src={products.image}
                             alt={products.name}
                             className="h-45 w-45 object-contain"
                         />
