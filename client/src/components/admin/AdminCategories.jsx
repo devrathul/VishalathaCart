@@ -1,19 +1,24 @@
+import { useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux';
 import { FiPlus } from "react-icons/fi";
 import { FiEdit } from "react-icons/fi";
 import { MdOutlineDelete } from "react-icons/md";
-import { removeCategory } from '../../features/categories/categoriesSlice'
+import { deleteCategoryById, fetchCategories } from '../../features/categories/categoriesSlice'
 import { IoMdSearch } from "react-icons/io";
 import { useState } from 'react'
 import { Link } from 'react-router'
 
 
-const AdminCategories = () => {
 
+const AdminCategories = () => {
+    const dispatch = useDispatch()
     const [searchCategoryItem, setSearchCategoryItem] = useState('')
     const [categoryStatus, setCategoryStatus] = useState('')
-    const categoriesList = useSelector((state) => state.categories.value);
-    const dispatch = useDispatch()
+    const { value: categoriesList, loading, error } = useSelector((state) => state.categories)
+    console.log('categories list loading:', loading)
+    console.log('categories list error:', error)
+
+    useEffect(() => { dispatch(fetchCategories()) }, [dispatch])
 
     const searchTerm = searchCategoryItem.trim().toLowerCase()
 
@@ -65,13 +70,13 @@ const AdminCategories = () => {
 
                     <select id="statusFilter" onChange={onCategoryStatus} className="h-9.75 min-w-41.25 rounded-lg border border-blue-100 bg-white px-3 text-[13px] outline-none focus:border-blue-400" value={categoryStatus}>
                         <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
                     </select>
                 </div>
 
                 <div className="custom-scrollbar overflow-x-auto px-4 py-3">
-                    <table  className="w-full min-w-250 border-collapse text-left text-[12px]">
+                    <table className="w-full min-w-250 border-collapse text-left text-[12px]">
 
                         <thead>
                             <tr className="bg-[#f1f6fc] text-[#17477f]">
@@ -102,9 +107,9 @@ const AdminCategories = () => {
                             {filterategories.map((categor) => (
                                 <tr className="category-row border-b border-blue-100
                                    transition hover:bg-blue-50/40" data-id="1" data-name="Electronics"
-                                    data-status="active" key={categor.id}>
+                                    data-status="active" key={categor._id}>
 
-                                    <td className="px-4 py-4">{categor.id}</td>
+                                    <td className="px-4 py-4">{categor._id}</td>
 
                                     <td className="whitespace-nowrap px-4 py-4
                                        font-medium text-[#123b70]">
@@ -116,19 +121,19 @@ const AdminCategories = () => {
                                     </td>
 
                                     <td className="px-4 py-4">
-                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categor.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categor.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                                             {categor.status}
                                         </span>
                                     </td>
 
                                     <td className="px-4 py-4">
                                         <div className="flex items-center justify-center gap-4">
-                                            <Link to={`/admin/category/${categor.id}`} aria-label={`Edit ${categor.categoryName}`} className="text-blue-500 transition
+                                            <Link to={`/admin/category/${categor._id}`} aria-label={`Edit ${categor.categoryName}`} className="text-blue-500 transition
                                                hover:text-blue-700">
                                                 <FiEdit className="h-5 w-5" />
                                             </Link>
 
-                                            <button onClick={() => dispatch(removeCategory(categor.id))} aria-label="Delete" className="text-red-500 transition
+                                            <button onClick={() => dispatch(deleteCategoryById(categor._id))} aria-label="Delete" className="text-red-500 transition
                                                hover:text-red-700">
                                                 <MdOutlineDelete className="h-5 w-5" />
                                             </button>

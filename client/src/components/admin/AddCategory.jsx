@@ -1,33 +1,24 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router'
 import { MdOutlineSaveAlt } from 'react-icons/md'
 import { RiImageUploadLine, RiResetLeftLine } from 'react-icons/ri'
-import { addCategory, editCategory } from '../../features/categories/categoriesSlice'
+import { updateCategoryById, fetchCategories } from '../../features/categories/categoriesSlice'
+import { createCategory } from '../../services/adminServices'
 
 const emptyFormState = {
     categoryName: '',
     description: '',
-    status: 'Active'
+    status: 'active'
 }
-
-const categoryImageAssets = import.meta.glob('../../assets/images/**/*', {
-    eager: true,
-    query: '?url',
-    import: 'default'
-})
 
 const supportedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const maximumImageSize = 5 * 1024 * 1024
 
-const getCategoryImageUrl = (image) => image?.startsWith('/')
-    ? image
-    : categoryImageAssets[`../../assets/images/category/${image}`]
-        || categoryImageAssets[`../../assets/images/${image}`]
-        || image
+const getCategoryImageUrl = (image) => image?.startsWith('/') ? image : image || image
 
 const CategoryForm = ({ categoryToEdit, categories }) => {
-    const dispatch = useDispatch()
+    let dispatch = useDispatch()
     const [formData, setFormData] = useState(() => ({
         ...emptyFormState,
         ...(categoryToEdit ?? {})
@@ -106,7 +97,11 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
         const categoryName = formData.categoryName.trim()
         const description = formData.description.trim()
 
-        if (!categoryName || !description || !formData.status || (!selectedFile && !selectedImage)) {
+        const missingImage = categoryToEdit
+            ? !selectedFile && !selectedImage
+            : !selectedFile
+
+        if (!categoryName || !description || !formData.status || missingImage) {
             setFeedback({
                 type: 'error',
                 text: 'Please provide a category name, status, image, and description.'
@@ -115,7 +110,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
         }
 
         if (categories.some((category) => (
-            String(category.id) !== String(categoryToEdit?.id)
+            String(category._id) !== String(categoryToEdit?._id)
             && category.categoryName.trim().toLowerCase() === categoryName.toLowerCase()
         ))) {
             setFeedback({ type: 'error', text: 'A category with this name already exists.' })
@@ -126,59 +121,37 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
         setFeedback(null)
 
         try {
-            let imageUrl = categoryToEdit?.image
+
+            const payload = new FormData()
+            payload.append('categoryName', categoryName)
+            payload.append('description', description)
+            payload.append('status', formData.status.toLowerCase())
+
             if (selectedFile) {
-                const uploadData = new FormData()
-                uploadData.append('images', selectedFile)
-
-                const uploadResponse = await fetch('/api/uploads/categories', {
-                    method: 'POST',
-                    body: uploadData
-                })
-                const uploadResult = await uploadResponse.json()
-
-                if (!uploadResponse.ok) {
-                    throw new Error(uploadResult.error || 'Unable to upload the category image.')
-                }
-
-                imageUrl = uploadResult.images?.[0]?.url
-                if (typeof imageUrl !== 'string' || !imageUrl) {
-                    throw new Error('The image upload did not return a usable image.')
-                }
-            }
-
-            const updatedCategory = {
-                ...(categoryToEdit ?? {}),
-                id: categoryToEdit?.id ?? categories.reduce(
-                    (maxId, category) => Math.max(maxId, Number(category.id) || 0),
-                    0
-                ) + 1,
-                categoryName,
-                image: imageUrl,
-                description,
-                status: formData.status
+                payload.append('image', selectedFile)
             }
 
             if (categoryToEdit) {
-                dispatch(editCategory(updatedCategory))
-                setSelectedImage(imageUrl)
+                const updatedCategory = await dispatch(updateCategoryById({ categoryId: categoryToEdit._id, formData: payload })).unwrap()
+
+                setFormData(updatedCategory)
+                setSelectedImage(getCategoryImageUrl(updatedCategory.image) || '')
                 setSelectedFile(null)
                 setFeedback({ type: 'success', text: 'Category updated successfully.' })
+
             } else {
-                dispatch(addCategory(updatedCategory))
+
+                await createCategory(payload)
                 setFormData(emptyFormState)
                 setSelectedImage('')
                 setSelectedFile(null)
                 setDescriptionCount(0)
                 setFeedback({ type: 'success', text: 'Category added successfully.' })
+
             }
         } catch (error) {
-            setFeedback({
-                type: 'error',
-                text: error instanceof Error
-                    ? error.message
-                    : `Unable to ${categoryToEdit ? 'update' : 'add'} the category.`
-            })
+            const message = typeof error === 'string' ? error : error?.message || `Unable to ${categoryToEdit ? 'update' : 'add'} the category.`
+            setFeedback({ type: 'error', text: message })
         } finally {
             setIsSubmitting(false)
         }
@@ -365,10 +338,26 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
 }
 
 const AddCategory = () => {
-    const categories = useSelector((state) => state.categories.value)
+    let dispatch = useDispatch()
+    const { value: categories, fetchStatus, error } = useSelector(
+        (state) => state.categories
+    )
     const { categoryId } = useParams()
+
+    useEffect(() => {
+        dispatch(fetchCategories())
+    }, [dispatch])
+
+    if (fetchStatus === 'idle' || fetchStatus === 'loading') {
+        return <p role="status">Loading categories...</p>
+    }
+
+    if (fetchStatus === 'failed') {
+        return <p role="alert">{error || 'Unable to load categories.'}</p>
+    }
+
     const categoryToEdit = categoryId
-        ? categories.find((category) => String(category.id) === String(categoryId))
+        ? categories.find((category) => String(category._id) === String(categoryId))
         : undefined
 
     if (categoryId && !categoryToEdit) {

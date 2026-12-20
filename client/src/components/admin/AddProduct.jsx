@@ -1,18 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { addProduct, updateProduct } from '../../features/products/productsSlice'
 import '../../assets/style/addproduct.css'
 import { Link, useParams } from 'react-router'
+import { addProducts, updateProducts } from '../../services/adminServices'
+import { fetchCategories } from '../../features/categories/categoriesSlice'
 
-const productImageAssets = import.meta.glob('../../assets/images/**/*', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-})
-
+const supportedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+const maximumImageSize = 5 * 1024 * 1024
 
 const emptyFormState = {
     name: '',
+    year: '',
     brand: '',
     category: '',
     subcategory: '',
@@ -20,8 +18,9 @@ const emptyFormState = {
     price: '',
     originalPrice: '',
     discount: '',
+    rating: '4.5',
     stock: '',
-    status: 'Active',
+    status: 'active',
     isFeatured: false,
     isNew: false,
     isBestSeller: false,
@@ -29,7 +28,7 @@ const emptyFormState = {
 }
 
 const createSpecification = () => ({
-    id: Date.now() + Math.random(),
+    _id: Date.now() + Math.random(),
     field: '',
     value: ''
 })
@@ -43,17 +42,25 @@ const getProductImages = (product) => {
     return product?.image ? [product.image] : []
 }
 
-const getProductImageUrl = (image) => image?.startsWith('/') ? image : productImageAssets[`../../assets/images/${image}`] || image
-
 const getProductSpecifications = (product) => Object.entries(product?.specifications ?? {}).map(([field, value]) => ({
     ...createSpecification(),
     field,
     value: String(value ?? '')
 }))
 
-const ProductForm = ({ productId, productToEdit, productList, categoryList }) => {
+const ProductForm = ({ productId, productToEdit }) => {
 
     const dispatch = useDispatch()
+
+    const { value: categories } = useSelector((state) => state.categories)
+
+    useEffect(() => {
+        dispatch(fetchCategories())
+    }, [dispatch])
+
+    const categoryList = categories.filter(
+        (category) => category.status === 'active'
+    )
 
     const [selectedImages, setSelectedImages] = useState(() => {
         return getProductImages(productToEdit)
@@ -85,27 +92,38 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
     }
 
     const handleImageUpload = (event) => {
-        const files = Array.from(event.target.files || [])
-        if (!files.length) return
+        const input = event.currentTarget
+        const file = input.files?.[0]
+        input.value = ''
 
-        const imageReaders = files.map((file) => new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result)
-            reader.onerror = reject
-            reader.readAsDataURL(file)
-        }))
+        if (!file) return
 
-        Promise.all(imageReaders)
-            .then((images) => {
-                setSelectedImages(images)
-                setSelectedFiles(files)
-                setMessage('')
-            })
-            .catch((error) => {
-                setSelectedImages([])
-                setSelectedFiles([])
-                setMessage(`Unable to read selected image: ${error.message}`)
-            })
+        if (!supportedImageTypes.includes(file.type)) {
+            setMessage({ type: 'error', text: 'Choose a JPEG, PNG, WebP, or GIF image.' })
+            return
+        }
+
+        if (file.size > maximumImageSize) {
+            setMessage({ type: 'error', text: 'The category image must be 5 MB or smaller.' })
+            return
+        }
+
+        const reader = new FileReader()
+        reader.onload = () => {
+            if (typeof reader.result !== 'string') {
+                setMessage({ type: 'error', text: 'Unable to preview the selected image.' })
+                return
+            }
+
+            setSelectedImages(reader.result)
+            setSelectedFiles(file)
+            setMessage('')
+        }
+
+        reader.onerror = () => {
+            setMessage({ type: 'error', text: 'Unable to read the selected image.' })
+        }
+        reader.readAsDataURL(file)
     }
 
     const handleAddColor = () => {
@@ -128,12 +146,12 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
 
     const handleSpecificationChange = (id, field, value) => {
         setSpecifications((previous) => previous.map((item) => (
-            item.id === id ? { ...item, [field]: value } : item
+            item._id === id ? { ...item, [field]: value } : item
         )))
     }
 
     const handleRemoveSpecification = (id) => {
-        setSpecifications((previous) => previous.filter((specification) => specification.id !== id))
+        setSpecifications((previous) => previous.filter((specification) => specification._id !== id))
     }
 
     const handleSubmit = async (event) => {
@@ -142,6 +160,7 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
 
         const requiredFields = [
             (formData.name ?? '').trim(),
+            (formData.year ?? '').trim(),
             (formData.brand ?? '').trim(),
             formData.category ?? '',
             (formData.sku ?? '').trim(),
@@ -160,30 +179,33 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
             return
         }
 
+        if (!Number.isFinite(Number(formData.rating))
+            || Number(formData.rating) < 0
+            || Number(formData.rating) > 5) {
+            setMessage('Rating must be a number between 0 and 5.')
+            return
+        }
+
+        if (!productToEdit && !(selectedFiles instanceof File)) {
+            setMessage('Please select a product image.')
+            return
+        }
+
         setIsSubmitting(true)
         setMessage('')
 
         try {
-            let uploadedImages = []
-            if (selectedFiles.length) {
-                const uploadData = new FormData()
-                selectedFiles.forEach((file) => uploadData.append('images', file))
+            const cleanedColors = colors.flatMap((color) => {
+                const value = color.trim()
+                if (!value) return []
 
-                const uploadResponse = await fetch('/api/uploads', {
-                    method: 'POST',
-                    body: uploadData
-                })
-                const uploadResult = await uploadResponse.json()
-
-                if (!uploadResponse.ok) {
-                    throw new Error(uploadResult.error || 'Unable to upload product images.')
+                const parsed = JSON.parse(value)
+                if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
+                    return parsed.map((item) => item.trim()).filter(Boolean)
                 }
 
-                uploadedImages = uploadResult.images
-            }
-
-            const largestId = productList.reduce((maxId, product) => Math.max(maxId, Number(product.id) || 0), 0)
-            const cleanedColors = colors.map((color) => color.trim()).filter(Boolean)
+                return [value]
+            })
             const cleanedSpecifications = specifications.reduce((result, specification) => {
                 const field = specification.field.trim()
                 const value = specification.value.trim()
@@ -195,23 +217,20 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                 return result
             }, {})
 
-            const existingImages = getProductImages(productToEdit)
             const product = {
                 ...(productToEdit ?? {}),
-                id: productToEdit?.id ?? largestId + 1,
                 name: (formData.name ?? '').trim(),
                 brand: (formData.brand ?? '').trim(),
+                year: (formData.year ?? '').trim(),
                 category: formData.category ?? '',
                 subcategory: (formData.subcategory ?? '').trim(),
                 sku: (formData.sku ?? '').trim(),
                 price: Number(formData.price),
                 originalPrice: Number(formData.originalPrice || formData.price),
                 discount: Number(formData.discount || 0),
-                rating: productToEdit?.rating ?? 4.5,
+                rating: Number(formData.rating),
                 stock: Number(formData.stock),
-                image: uploadedImages[0]?.url || existingImages[0] || 'default-product.png',
-                images: uploadedImages.length ? uploadedImages.map((image) => image.url) : existingImages,
-                status: formData.status ?? 'Active',
+                status: formData.status ?? 'active',
                 isFeatured: Boolean(formData.isFeatured),
                 isNew: Boolean(formData.isNew),
                 isBestSeller: Boolean(formData.isBestSeller),
@@ -220,13 +239,29 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                 specifications: cleanedSpecifications
             }
 
+            const productFormData = new FormData()
+
+            Object.entries(product).forEach(([key, value]) => {
+                if (key === 'image') return
+
+                const formValue =
+                    value !== null && typeof value === 'object'
+                        ? JSON.stringify(value)
+                        : String(value ?? '')
+
+                productFormData.append(key, formValue)
+            })
+
+            productFormData.append('image', selectedFiles)
+
+
             if (productToEdit) {
-                dispatch(updateProduct(product))
+                await updateProducts(product._id, productFormData)
                 setMessage('Product updated successfully.')
             } else {
-                dispatch(addProduct(product))
-                setMessage('Product added successfully.')
+                await addProducts(productFormData)
 
+                setMessage('Product added successfully.')
                 setFormData(emptyFormState)
                 setColors([])
                 setSpecifications([])
@@ -294,14 +329,13 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
 
                         <div className="mb-3 flex flex-wrap items-start gap-2.5">
                             <div className="upload-tile h-[125px] w-[125px] shrink-0 overflow-hidden rounded-md">
-                                {selectedImages[0] ? (
-                                    <img src={getProductImageUrl(selectedImages[0])} alt="Main product preview" className="h-full w-full object-cover" />
-                                ) : (
-                                    <div className="text-center">
+                                {selectedImages.length > 0 ? (<img src={selectedImages} alt="Main product preview" className="h-full w-full object-cover" />) :
+                                    (<div className="text-center">
                                         <div className="text-4xl text-slate-300">▧</div>
                                         <p className="text-[10px] text-slate-400">Product image</p>
                                     </div>
-                                )}
+                                    )
+                                }
                             </div>
 
                             <div id="imageGallery" className="flex flex-wrap gap-2">
@@ -309,52 +343,50 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                                     <span className="text-2xl text-slate-400">+</span>
                                     <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} />
                                 </label>
-                                {selectedImages.slice(1).map((image, index) => (
-                                    <div key={`${image}-${index}`} className="upload-tile h-[76px] w-[68px] overflow-hidden rounded-md">
-                                        <img src={getProductImageUrl(image)} alt="Product preview" className="h-full w-full object-cover" />
-                                    </div>
-                                ))}
+                                {/* {selectedImages.slice(1).map((image, index) => ( 
+                                <div className="upload-tile h-[76px] w-[68px] overflow-hidden rounded-md">
+                                    <img src={selectedImages} alt="Product preview" className="h-full w-full object-cover" />
+                                </div>
+                                 ))} */}
                             </div>
                         </div>
 
                         <div className="space-y-3">
-                            <div>
-                                <label className="field-label" htmlFor="name">Product Name <span className="text-red-500">*</span></label>
-                                <input
-                                    className="field"
-                                    id="name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleInputChange}
-                                    required
-                                    placeholder="Enter product name"
-                                />
-                            </div>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label className="field-label" htmlFor="name">Product Name <span className="text-red-500">*</span></label>
+                                    <input
+                                        className="field"
+                                        id="name"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleInputChange}
+                                        placeholder="Enter product name"
+                                    />
+                                </div>
 
-                            <div>
-                                <label className="field-label" htmlFor="brand">Brand <span className="text-red-500">*</span></label>
-                                <input
-                                    className="field"
-                                    id="brand"
-                                    name="brand"
-                                    value={formData.brand}
-                                    onChange={handleInputChange}
-                                    required
-                                    placeholder="Enter brand name"
-                                />
+                                <div>
+                                    <label className="field-label" htmlFor="year">Year <span className="text-red-500">*</span></label>
+                                    <input
+                                        className="field"
+                                        id="year"
+                                        name="year"
+                                        value={formData.year}
+                                        onChange={handleInputChange}
+                                        placeholder="Enter year"
+                                    />
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
                                     <label className="field-label" htmlFor="category">Category <span className="text-red-500">*</span></label>
-                                    <select className="field" id="category" name="category" value={formData.category} onChange={handleInputChange} required>
+                                    <select className="field" id="category" name="category" value={formData.category} onChange={handleInputChange}>
                                         <option value="">Select a category</option>
                                         {categoryList.map((category) => {
-                                            if (category.status === "Active") {
-                                                return (
-                                                    <option value={category.categoryName} key={category.id}>{category.categoryName}</option>
-                                                )
-                                            }
+                                            return (
+                                                <option value={category.categoryName} key={category._id}>{category.categoryName}</option>
+                                            )
                                         }
                                         )}
                                     </select>
@@ -372,17 +404,30 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="field-label" htmlFor="sku">SKU <span className="text-red-500">*</span></label>
-                                <input
-                                    className="field"
-                                    id="sku"
-                                    name="sku"
-                                    value={formData.sku}
-                                    onChange={handleInputChange}
-                                    required
-                                    placeholder="Enter SKU"
-                                />
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label className="field-label" htmlFor="sku">SKU <span className="text-red-500">*</span></label>
+                                    <input
+                                        className="field"
+                                        id="sku"
+                                        name="sku"
+                                        value={formData.sku}
+                                        onChange={handleInputChange}
+
+                                        placeholder="Enter SKU"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="field-label" htmlFor="brand">Brand <span className="text-red-500">*</span></label>
+                                    <input
+                                        className="field"
+                                        id="brand"
+                                        name="brand"
+                                        value={formData.brand}
+                                        onChange={handleInputChange}
+                                        placeholder="Enter brand name"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -393,7 +438,7 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                                 <label className="field-label" htmlFor="price">Price <span className="text-red-500">*</span></label>
                                 <div className="flex overflow-hidden rounded-md border border-[#cfe3ff]">
                                     <span className="flex items-center bg-[#f7faff] px-3 text-xs text-[#173d70]">$</span>
-                                    <input className="field rounded-none border-0" id="price" name="price" type="number" min="0" value={formData.price} onChange={handleInputChange} required />
+                                    <input className="field rounded-none border-0" id="price" name="price" type="number" min="0" value={formData.price} onChange={handleInputChange} />
                                 </div>
                             </div>
 
@@ -411,16 +456,21 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                             </div>
 
                             <div>
+                                <label className="field-label" htmlFor="rating">Rating (0-5)</label>
+                                <input className="field" id="rating" name="rating" type="number" min="0" max="5" step="0.1" value={formData.rating} onChange={handleInputChange} />
+                            </div>
+
+                            <div>
                                 <label className="field-label" htmlFor="stock">Stock Quantity <span className="text-red-500">*</span></label>
-                                <input className="field" id="stock" name="stock" type="number" min="0" value={formData.stock} onChange={handleInputChange} required />
+                                <input className="field" id="stock" name="stock" type="number" min="0" value={formData.stock} onChange={handleInputChange} />
                             </div>
 
                             <div>
                                 <label className="field-label" htmlFor="status">Status <span className="text-red-500">*</span></label>
                                 <select className="field" id="status" name="status" value={formData.status} onChange={handleInputChange}>
-                                    <option value="Active">Active</option>
-                                    <option value="InActive">InActive</option>
-                                    <option value="Pending">Pending</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">InActive</option>
+                                    <option value="pending">Pending</option>
                                 </select>
                             </div>
 
@@ -454,7 +504,8 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                         </p>
 
                         <div id="colorsList" className="flex flex-wrap gap-1.5">
-                            {colors.map((color, index) => (
+
+                            {(Array.isArray(colors) ? colors : []).map((color, index) => (
                                 <div key={index} className="custom-row flex w-full items-center gap-2">
                                     <input
                                         type="text"
@@ -489,21 +540,21 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
 
                         <div id="specificationsList" className="space-y-1.5">
                             {specifications.map((specification) => (
-                                <div key={specification.id} className="custom-row grid grid-cols-[12px_minmax(0,1fr)_minmax(0,1.5fr)_16px] gap-2">
+                                <div key={specification._id} className="custom-row grid grid-cols-[12px_minmax(0,1fr)_minmax(0,1.5fr)_16px] gap-2">
                                     <span className="text-center text-[#aac0dc]">•</span>
                                     <input
                                         type="text"
                                         value={specification.field}
                                         placeholder="Field"
-                                        onChange={(event) => handleSpecificationChange(specification.id, 'field', event.target.value)}
+                                        onChange={(event) => handleSpecificationChange(specification._id, 'field', event.target.value)}
                                     />
                                     <input
                                         type="text"
                                         value={specification.value}
                                         placeholder="Value"
-                                        onChange={(event) => handleSpecificationChange(specification.id, 'value', event.target.value)}
+                                        onChange={(event) => handleSpecificationChange(specification._id, 'value', event.target.value)}
                                     />
-                                    <button type="button" className="icon-btn" onClick={() => handleRemoveSpecification(specification.id)} aria-label="Remove specification">
+                                    <button type="button" className="icon-btn" onClick={() => handleRemoveSpecification(specification._id)} aria-label="Remove specification">
                                         ×
                                     </button>
                                 </div>
@@ -528,8 +579,12 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
                             placeholder="Enter product description..."
                             className="w-full resize-y rounded-md border border-[#cfe3ff] p-3 text-xs leading-5 text-[#173d70] outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                         />
+                        <p className="mt-1 text-right text-[10px] text-[#6487b8]">
+                            {descriptionCount} / 1000 characters
+                        </p>
                     </section>
-                    <p>{descriptionCount}</p>
+
+
                 </div>
 
                 <div className="panel flex flex-wrap items-center justify-between gap-3 p-3">
@@ -553,10 +608,10 @@ const ProductForm = ({ productId, productToEdit, productList, categoryList }) =>
 
 const AddProduct = () => {
     const productList = useSelector((state) => state.productList.value)
-    const categoryList = useSelector((state) => state.categories.value)
+
     const { productId } = useParams()
     const productToEdit = productId
-        ? productList.find((product) => String(product.id) === String(productId))
+        ? productList.find((product) => String(product._id) === String(productId))
         : undefined
 
     return (
@@ -565,7 +620,6 @@ const AddProduct = () => {
             productId={productId}
             productToEdit={productToEdit}
             productList={productList}
-            categoryList={categoryList}
         />
     )
 }

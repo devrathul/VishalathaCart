@@ -5,6 +5,7 @@ dns.setServers(['8.8.8.8', '1.1.1.1'])
 const express = require('express')
 const connectDB = require('./config/dbconnection');
 const authRouter = require("./router/authRouter");
+const productRouter = require("./router/productRouter");
 const cookieParser = require('cookie-parser')
 
 const app = express()
@@ -20,6 +21,7 @@ const startServer = async () => {
     app.use(express.json())
     app.use(cookieParser())
     app.use('/api',authRouter)
+    app.use('/api', productRouter)
 
     app.listen(PORT, (req, res) => {
         console.log(`Server running http://localhost:${PORT}`)

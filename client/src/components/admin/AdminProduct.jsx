@@ -1,11 +1,11 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { FiPlus, FiEdit } from "react-icons/fi";
 import { MdOutlineDelete } from "react-icons/md";
-import { deleteProduct } from '../../features/products/productsSlice';
+import { toggleCategory, setProducts } from '../../features/products/productsSlice';
 import { Link } from 'react-router';
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { IoMdSearch } from "react-icons/io";
-import { toggleCategory } from '../../features/products/productsSlice'
+import { getAllProducts, deleteProduct } from '../../services/adminServices';
 
 
 const AdminProduct = () => {
@@ -16,8 +16,9 @@ const AdminProduct = () => {
     const [categoryItem, setCategoryItem] = useState('')
     const [sortOption, setSortOption] = useState('0')
     const [productStatus, setStatus] = useState('')
+    const [loadError, setLoadError] = useState('')
     const productList = useSelector((state) => state.productList.value);
-    const categoryList = useSelector((state) => state.categories.value).filter((category) => category.status === "Active");
+    const categoryList = useSelector((state) => state.categories.value).filter((category) => category.status === "active");
 
     const searchTerm = searchItem.trim().toLowerCase()
 
@@ -52,7 +53,7 @@ const AdminProduct = () => {
             case '2':
                 return ratingB - ratingA
             case '3':
-                return Number(productB.id) - Number(productA.id)
+                return Number(productB._id) - Number(productA._id)
             case '4':
                 return priceA - priceB
             case '5':
@@ -80,6 +81,37 @@ const AdminProduct = () => {
         setStatus(event.target.value)
     }
 
+    const onDeleteProduct = async (productId) => {
+        await deleteProduct(productId)
+        const products = await getAllProducts();
+        dispatch(setProducts(products));
+    }
+
+    useEffect(() => {
+        let isMounted = true
+
+        const loadProducts = async () => {
+            try {
+                const products = await getAllProducts()
+                if (!Array.isArray(products)) {
+                    throw new Error('The products response was not a list.')
+                }
+                if (isMounted) {
+                    dispatch(setProducts(products))
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setLoadError(error?.message ?? 'Unable to load products.')
+                }
+            }
+        }
+
+        loadProducts()
+        return () => {
+            isMounted = false
+        }
+    }, [dispatch]);
+
     return (
         <>
             <section className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -98,6 +130,8 @@ const AdminProduct = () => {
 
             <section className="overflow-hidden rounded-[10px] border border-blue-100 bg-white/80">
 
+                {loadError && <p className="px-4 pt-4 text-sm text-red-600" role="alert">{loadError}</p>}
+
                 <div className="filter-controls flex flex-wrap items-center gap-3 border-b border-blue-50 p-4">
 
                     <div className="relative min-w-45 flex-1">
@@ -114,13 +148,13 @@ const AdminProduct = () => {
 
                     <select id="categoryFilter" className="h-9.75 min-w-41.25 rounded-lg border border-blue-100 bg-white px-3 text-[13px] outline-none focus:border-blue-400" onChange={onCategoriesFilter}>
                         <option value="">All Categories</option>
-                        {categoryList.map(category => <option value={category.categoryName} key={category.id}>{category.categoryName}</option>)}
+                        {categoryList.map(category => <option value={category.categoryName} key={category._id}>{category.categoryName}</option>)}
                     </select>
 
                     <select id="statusFilter" className="h-9.75 min-w-41.25 rounded-lg border border-blue-100 bg-white px-3 text-[13px] outline-none focus:border-blue-400" value={productStatus} onChange={onSetStatus}>
                         <option value="">All Status</option>
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
                     </select>
 
                     <div>
@@ -154,23 +188,23 @@ const AdminProduct = () => {
 
                         <tbody id="productTableBody">
                             {sortedProducts.map((product) => (
-                                <tr key={product.id} className="h-12.5 border-b border-blue-100 hover:bg-blue-50">
-                                    <td className="px-3">{product.id}</td>
+                                <tr key={product._id} className="h-12.5 border-b border-blue-100 hover:bg-blue-50">
+                                    <td className="px-3">{product._id}</td>
                                     <td className="px-3">{product.name}</td>
                                     <td className="px-3">{product.category}</td>
-                                    <td className="px-3">${product.price.toFixed(2)}</td>
+                                    <td className="px-3">${product.price !== null && product.price !== undefined && product.price !== '' && Number.isFinite(Number(product.price)) ? Number(product.price).toFixed(2) : 'N/A'}</td>
                                     <td className="px-3">{product.stock}</td>
                                     <td className="px-3">
-                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${product.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                                             {product.status}
                                         </span>
                                     </td>
                                     <td className="px-3">{product.rating}</td>
                                     <td className="rounded-r-lg px-3 text-center flex items-center align-center justify-center h-12.5 gap-5">
-                                        <Link className="text-blue-600 hover:text-blue-900" to={`/admin/product/${product.id}`}>
+                                        <Link className="text-blue-600 hover:text-blue-900" to={`/admin/product/${product._id}`}>
                                             <FiEdit className="h-5 w-5" />
                                         </Link>
-                                        <button className="ml-2 text-red-600 hover:text-red-900" onClick={() => dispatch(deleteProduct(product.id))}>
+                                        <button className="ml-2 text-red-600 hover:text-red-900" onClick={() => onDeleteProduct(product._id)}>
                                             <MdOutlineDelete className="h-5 w-5" />
                                         </button>
                                     </td>
