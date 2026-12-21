@@ -1,4 +1,4 @@
-import {axiosInstance} from "../api/axiosInstance";
+import { axiosInstance } from "../api/axiosInstance";
 
 
 export const registerUser = async (userData) => {
@@ -11,10 +11,10 @@ export const registerUser = async (userData) => {
 };
 
 export const checkUserExists = async (identifier) => {
-    try{
+    try {
         const response = await axiosInstance.post('/api/auth/isuser', { identifier });
         return response.data;
-    }catch (error) {
+    } catch (error) {
         throw error.response?.data ?? { message: error.message };
     }
 }
@@ -25,6 +25,18 @@ export const loginUser = async (credentials) => {
         return response.data;
     } catch (error) {
         throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const logoutUser = async () => {
+    try {
+        const response = await axiosInstance.post("/api/auth/logout");
+        return response.data;
+    } catch (error) {
+        throw {
+            status: error.response?.status,
+            message: error.response?.data?.message || error.message || "Unable to log out",
+        };
     }
 };
 
@@ -43,5 +55,17 @@ export const getCategoryById = async (categoryId) => {
         return response.data;
     } catch (error) {
         throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const getCurrentUser = async () => {
+    try {
+        const response = await axiosInstance.get("/api/auth/me");
+        return response.data;
+    } catch (error) {
+        throw {
+            status: error.response?.status,
+            message: error.response?.data?.message || error.message || "Unable to verify session",
+        };
     }
 };

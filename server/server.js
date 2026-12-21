@@ -7,20 +7,26 @@ const connectDB = require('./config/dbconnection');
 const authRouter = require("./router/authRouter");
 const productRouter = require("./router/productRouter");
 const cookieParser = require('cookie-parser')
+const cors = require("cors");
 
 const app = express()
 
 const PORT = process.env.PORT
 
+app.use(cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+}));
+
 const startServer = async () => {
-    
+
     await connectDB()
     app.get("/", (req, res) => {
         res.send('Hello, Welcome to vishalatha cart')
     })
     app.use(express.json())
     app.use(cookieParser())
-    app.use('/api',authRouter)
+    app.use('/api', authRouter)
     app.use('/api', productRouter)
 
     app.listen(PORT, (req, res) => {

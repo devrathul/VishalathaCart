@@ -56,7 +56,9 @@ const onIsUsers = async (req, res) => {
     }
 }
 
-const login = async (req,res) => {
+const login = async (req, res) => {
+    const isProduction = process.env.NODE_ENV === "production";
+    
     try {
         const { identifier, password } = req.body
 
@@ -76,9 +78,14 @@ const login = async (req,res) => {
             return res.status(401).json({ message: "Email/phone or password is incorrect" })
         }
 
-        const token = jwt.sign({ id: user.id}, process.env.JWT_SECRET, { expiresIn: '7d' })
+        const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-        res.cookie('token', token)
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
 
         return res.status(200).json({
             data: {
@@ -93,13 +100,35 @@ const login = async (req,res) => {
     }
 }
 
+const logout = (req, res) => {
+    const isProduction = process.env.NODE_ENV === "production";
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+    });
+
+    return res.status(200).json({ message: "Logged out successfully" });
+}
+
+const getCurrentUser = (req, res) => {
+    return res.status(200).json({
+        data: {
+            id: req.user.id,
+            role: req.user.role,
+        },
+    });
+};
+
 const publicUser = (user) => ({
-  email: user.email,
-  phone: user.phone,
+    email: user.email,
+    phone: user.phone,
 });
 
 module.exports = {
     register,
     onIsUsers,
-    login
+    login,
+    logout,
+    getCurrentUser
 }

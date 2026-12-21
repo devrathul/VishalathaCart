@@ -1,14 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { AiOutlineClose, AiOutlineMenu } from 'react-icons/ai';
 import { FaCartShopping, FaHeart, FaRegCircleUser } from "react-icons/fa6";
 import logo from '/images/logo.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { setUser } from '../../features/auth/authSlice'
 import Cookies from 'js-cookie'
+import { logoutUser } from "../../services/userServices";
 
 const Header = () => {
+
     const [nav, setNav] = useState(false);
+    const navigate = useNavigate();
+
+    //const [logoutError, setLogoutError] = useState("");
 
     const handleNav = () => {
         setNav(!nav);
@@ -44,9 +49,19 @@ const Header = () => {
         };
     }, []);
 
-    const handleLogout = () => {
-        Cookies.remove('loginProfile')
-        dispatch(setUser(null))
+    const handleLogout = async () => {
+        //setLogoutError("");
+
+        try {
+            await logoutUser();
+            Cookies.remove("loginProfile");
+            dispatch(setUser(null));
+            setIsProfileOpen(false);
+            navigate("/", { replace: true });
+        } catch (error) {
+            console.log(error.message)
+            //setLogoutError(error.message || "Unable to log out");
+        }
     }
 
     return (
@@ -55,7 +70,7 @@ const Header = () => {
                 <div className='flex justify-between items-center px-5 gap-5'>
                     <div className='lg:w-1/5 flex-none'>
                         <Link to="/"><img src={logo} title="Vishalatha Cart | Shopping Assistant" alt="Vishalatha Cart | Shopping Assistant" /></Link>
-                    </div>                    
+                    </div>
                     <div className='lg:w-1/5 flex-none'>
                         <ul className='hidden md:flex gap-6 font-semibold justify-center items-center text-[#031d44]'>
                             <li>
@@ -70,7 +85,7 @@ const Header = () => {
                                             className="flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                         >
                                             <img src="https://readymadeui.com/team-1.webp" alt="profile-pic" className="size-9 border border-slate-300 rounded-full" />
-                                            <span className="ml-2 text-sm text-left"><span className="text-xs">Hello,</span> <br/>{user.firstName} {user.lastName}</span>
+                                            <span className="ml-2 text-sm text-left"><span className="text-xs">Hello,</span> <br />{user.firstName} {user.lastName}</span>
                                         </button>
 
                                         <ul

@@ -3,6 +3,7 @@ import { RouterProvider } from "react-router/dom";
 import Root from './Root/Root'
 import { store } from './app/store'
 import { Provider } from 'react-redux'
+import ProtectedRoute from "./Root/ProtectedRoute";
 
 import Home from './components/Home'
 import Products from './components/products/Products'
@@ -40,21 +41,34 @@ const router = createBrowserRouter([
       { path: "/login", Component: SignIn },
       { path: "/signup", Component: SignUp },
       { path: "*", Component: PageNotFound },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: "wishlist", Component: Wishlist },
+          { path: "cart", Component: ViewCart },
+          { path: "vieworders", Component: ViewOrder },
+        ],
+      },
     ],
   },
   {
     path: "/admin",
-    Component: AdminRoot,
+    element: <ProtectedRoute allowedRoles={["admin"]} />,
     children: [
-      { index: true, Component: AdminProfile },
-      { path: "products", Component: AdminProduct },
-      { path: "categories", Component: AdminCategories },
-      { path: "customers", Component: AdminCustomers },
-      { path: "orders", Component: AdminOrders },
-      { path: "products/add", Component: AddProduct },
-      { path: "product/:productId", Component: AddProduct },
-      { path: 'category/add', Component: AddCategory },
-      { path: 'category/:categoryId', Component: AddCategory },
+      {
+        Component: AdminRoot,
+        children: [
+          { index: true, Component: AdminProfile },
+          { path: "products", Component: AdminProduct },
+          { path: "categories", Component: AdminCategories },
+          { path: "customers", Component: AdminCustomers },
+          { path: "orders", Component: AdminOrders },
+          { path: "products/add", Component: AddProduct },
+          { path: "product/:productId", Component: AddProduct },
+          { path: 'category/add', Component: AddCategory },
+          { path: 'category/:categoryId', Component: AddCategory },
+        ]
+      },
     ],
   },
 ]);

@@ -6,18 +6,30 @@ import footerlogo from '/images/logo-footer.png'
 import Cookies from 'js-cookie'
 import { useDispatch } from 'react-redux'
 import { setUser } from '../../features/auth/authSlice'
+//import { useState } from "react";
+import { logoutUser } from "../../services/userServices";
 
 
 const AdminHeader = () => {
 
+    //const [logoutError, setLogoutError] = useState("");
+
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
-    const onLogOut = () => {
-        Cookies.remove('loginProfile')
-        dispatch(setUser(null))
-        navigate("/")
-    }
+    const onLogOut = async () => {
+        //setLogoutError("");
+
+        try {
+            await logoutUser();
+            Cookies.remove("loginProfile");
+            dispatch(setUser(null));
+            navigate("/", { replace: true });
+        } catch (error) {
+            console.log(error.message)
+            //setLogoutError(error.message || "Unable to log out");
+        }
+    };
 
     return (
         <aside className="bg-[#0b2648] text-white flex w-[252px] min-w-[252px] flex-col text-white">
