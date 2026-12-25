@@ -53,7 +53,7 @@ const ProductDetailsContent = ({ product }) => {
 
     const handleWishlistClick = () => {
         if (isLoggedIn) {
-            dispatch(toggleWishlist(product.id))
+            dispatch(toggleWishlist(product._id))
         } else {
             navigate('/login')
         }
@@ -67,9 +67,8 @@ const ProductDetailsContent = ({ product }) => {
 
         dispatch(addToCart({
             cartItems: {
-                cartID: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
-                customerID: user?.id ?? null,
-                productID: product.id,
+                customerID: user._id,
+                productID: product._id,
                 quantity,
             }
         }))

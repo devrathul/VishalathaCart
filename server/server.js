@@ -6,6 +6,7 @@ const express = require('express')
 const connectDB = require('./config/dbconnection');
 const authRouter = require("./router/authRouter");
 const productRouter = require("./router/productRouter");
+const cartRouter = require('./router/cartRouter')
 const cookieParser = require('cookie-parser')
 const cors = require("cors");
 
@@ -28,6 +29,7 @@ const startServer = async () => {
     app.use(cookieParser())
     app.use('/api', authRouter)
     app.use('/api', productRouter)
+    app.use('/api', cartRouter)
 
     app.listen(PORT, (req, res) => {
         console.log(`Server running http://localhost:${PORT}`)
