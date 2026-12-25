@@ -23,6 +23,7 @@ const parseSpecifications = (value) => {
     return specifications;
 };
 
+//Private Admin Only
 const addProduct = async (req, res) => {
     try {
 
@@ -66,15 +67,6 @@ const addProduct = async (req, res) => {
 
         const savedProduct = await product.save();
         return res.status(201).json(savedProduct);
-    } catch (error) {
-        return res.status(400).json({ message: error.message });
-    }
-};
-
-const getAllProducts = async (req, res) => {
-    try {
-        const products = await Product.find();
-        return res.status(200).json(products);
     } catch (error) {
         return res.status(400).json({ message: error.message });
     }
@@ -173,27 +165,6 @@ const addCategory = async (req, res) => {
     }
 };
 
-const getAllCategories = async (req, res) => {
-    try {
-        const categories = await Category.find();
-        res.status(200).json(categories);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-};
-
-const getCategoryById = async (req, res) => {
-    try {
-        const category = await Category.findById(req.params.id);
-        if (!category) {
-            return res.status(404).json({ message: "Category not found" });
-        }
-        res.status(200).json(category);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-};
-
 const updateCategory = async (req, res) => {
     try {
         const category = await Category.findById(req.params.id)
@@ -260,6 +231,53 @@ const deleteCategory = async (req, res) => {
 };
 
 
+// Public 
+
+const getAllProducts = async (req, res) => {
+    try {
+        const products = await Product.find();
+        return res.status(200).json(products);
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
+    }
+};
+
+const getProductById = async (req, res) => {
+    try {
+        const productID = req.params.id
+        const product = await Product.findById(productID)
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" })
+        }
+
+        return res.status(200).json(product)
+
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
+    }
+}
+
+const getAllCategories = async (req, res) => {
+    try {
+        const categories = await Category.find();
+        res.status(200).json(categories);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+const getCategoryById = async (req, res) => {
+    try {
+        const category = await Category.findById(req.params.id);
+        if (!category) {
+            return res.status(404).json({ message: "Category not found" });
+        }
+        return res.status(200).json(category);
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
+    }
+};
+
 module.exports = {
     addProduct,
     getAllProducts,
@@ -270,5 +288,5 @@ module.exports = {
     getCategoryById,
     updateCategory,
     deleteCategory,
-
+    getProductById,
 };

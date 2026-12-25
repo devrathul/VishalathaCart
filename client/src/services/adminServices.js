@@ -10,15 +10,6 @@ export const addProducts = async (productData) => {
     }
 };
 
-export const getAllProducts = async () => {
-    try {
-        const response = await axiosInstance.get('/api/product/getproducts');
-        return response.data;
-    } catch (error) {
-        throw error.response?.data ?? { message: error.message };
-    }
-};
-
 export const updateProducts = async (productId,productData) => {
     try {
         const response = await axiosInstance.put(`/api/product/updateProduct/${productId}`, productData);

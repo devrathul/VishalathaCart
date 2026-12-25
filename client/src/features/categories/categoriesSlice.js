@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { getCategories } from '../../services/userServices'
+import { getCategories } from '../../services/commonServices'
 import { updateCategory, deleteCategory } from '../../services/adminServices'
 
 

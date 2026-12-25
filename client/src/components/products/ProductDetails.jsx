@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleWishlist } from '../../features/wishlist/wishlistSlice'
 import { addToCart } from "../../features/cart/cartSlice"
 import { addToOrders } from '../../features/orders/orderSlice'
+import { getProductById } from '../../services/commonServices';
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -17,12 +18,6 @@ import {
     FaStar,
     FaStore,
 } from 'react-icons/fa6'
-
-const productImages = import.meta.glob('../../assets/images/**/*', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-})
 
 const colorSwatches = {
     Silver: '#cbd5e1',
@@ -43,11 +38,7 @@ const formatPrice = (price) => new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
 }).format(price)
 
-const getImageUrl = (imageName) => imageName?.startsWith('/')
-    ? imageName
-    : productImages[`../../assets/images/${imageName}`]
-
-const ProductDetailsContent = ({ product, products }) => {
+const ProductDetailsContent = ({ product }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const user = useSelector(state => state.auth.user)
@@ -56,7 +47,7 @@ const ProductDetailsContent = ({ product, products }) => {
     const [quantity, setQuantity] = useState(1)
     const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || '')
     const [selectedVariant, setSelectedVariant] = useState(product?.storage?.[0] || product?.sizes?.[0] || '')
-    const [selectedImage, setSelectedImage] = useState(product?.image || '')
+    //const [selectedImage, setSelectedImage] = useState(product?.image || '')
     const isWishlisted = wishlistIds.includes(product.id)
     const isLoggedIn = Boolean(user);
 
@@ -84,8 +75,7 @@ const ProductDetailsContent = ({ product, products }) => {
         }))
     }
 
-    const availableImages = product.images?.length ? product.images : [product.image]
-    const imageUrl = getImageUrl(selectedImage)
+    //const availableImages = product.images?.length ? product.images : [product.image]
     const variants = product.storage?.length ? product.storage : product.sizes || []
     const variantLabel = product.storage?.length ? 'Storage' : 'Size'
 
@@ -130,20 +120,9 @@ const ProductDetailsContent = ({ product, products }) => {
         <div className="pb-10">
             <section className="grid gap-7 py-6 lg:grid-cols-[1.02fr_1.08fr]">
                 <div className="grid grid-cols-[58px_minmax(0,1fr)] gap-3 sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-4">
-                    <div className="flex flex-col gap-3">
-                        {availableImages.map((image, index) => (
-                            <button
-                                aria-label={`Show product image ${index + 1}`}
-                                aria-pressed={selectedImage === image}
-                                className={`aspect-square overflow-hidden rounded-lg border-2 bg-white p-1.5 ${selectedImage === image ? 'border-blue-500' : 'border-blue-100'}`}
-                                key={`${image}-${index}`}
-                                onClick={() => setSelectedImage(image)}
-                                type="button"
-                            >
-                                <img alt="" className="h-full w-full object-contain" src={getImageUrl(image)} />
-                            </button>
-                        ))}
-                    </div>
+                     <div className="flex flex-col gap-3">
+                        <img alt={product.name}className="h-full w-full object-contain" src={product.image} />
+                    </div> 
 
                     <div className="relative flex min-h-85 items-center justify-center overflow-hidden rounded-xl border border-blue-100 bg-[#f2faff] sm:min-h-120">
                         <span className="absolute left-0 top-0 rounded-br-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
@@ -161,7 +140,7 @@ const ProductDetailsContent = ({ product, products }) => {
                         <img
                             alt={product.name}
                             className="h-[min(400px,70vw)] w-[78%] max-w-112.5 object-contain mix-blend-multiply"
-                            src={imageUrl}
+                            src={product.image}
                         />
                     </div>
                 </div>
@@ -328,13 +307,36 @@ const ProductDetailsContent = ({ product, products }) => {
 
 const ProductDetails = () => {
     const { productId } = useParams()
-    const products = useSelector(state => state.productList.value)
-    const product = products.find(eachProduct => eachProduct.id === Number(productId))
+    const [loadError, setLoadError] = useState('')
+    const [productDetails, setProductDetail] = useState([])
 
-    if (!product) {
+    useEffect(() => {
+        let isMounted = true
+
+        const product = async () => {
+            try {
+                const product = await getProductById(productId)
+                if (isMounted) {
+                    setProductDetail(product)
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setProductDetail([])
+                    setLoadError(error?.message ?? 'Unable to load products.')
+                }
+            }
+        }
+        product()
+        return () => {
+            isMounted = false
+        }
+    },[]);
+
+
+    if (!productDetails) {
         return (
             <section className="py-20 text-center">
-                <h1 className="text-2xl font-bold text-[#092f5d]">Product not found</h1>
+                <h1 className="text-2xl font-bold text-[#092f5d]">{loadError}</h1>
                 <Link className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-600" to="/products">
                     <FaChevronRight className="rotate-180" /> Back to shop
                 </Link>
@@ -342,7 +344,7 @@ const ProductDetails = () => {
         )
     }
 
-    return <ProductDetailsContent key={product.id} product={product} products={products} />
+    return <ProductDetailsContent product={productDetails} />
 }
 
 export default ProductDetails

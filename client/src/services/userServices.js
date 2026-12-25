@@ -40,24 +40,6 @@ export const logoutUser = async () => {
     }
 };
 
-export const getCategories = async () => {
-    try {
-        const response = await axiosInstance.get('/api/product/getcategories');
-        return response.data;
-    } catch (error) {
-        throw error.response?.data ?? { message: error.message };
-    }
-};
-
-export const getCategoryById = async (categoryId) => {
-    try {
-        const response = await axiosInstance.get(`/api/product/getcategory/${categoryId}`);
-        return response.data;
-    } catch (error) {
-        throw error.response?.data ?? { message: error.message };
-    }
-};
-
 export const getCurrentUser = async () => {
     try {
         const response = await axiosInstance.get("/api/auth/me");

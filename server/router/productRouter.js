@@ -7,6 +7,7 @@ const authorizeRole = require("../middlewares/authorizeRole");
 //Public routes
 
 router.get("/product/getproducts", productController.getAllProducts);
+router.get("/product/getproducts/:id", productController.getProductById);
 router.get("/product/getcategories", productController.getAllCategories);
 router.get("/product/getcategory/:id", productController.getCategoryById);
 

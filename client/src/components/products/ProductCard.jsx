@@ -12,7 +12,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
     const wishlistIds = useSelector(state => state.wishlists.value)
     const user = useSelector(state => state.auth.user)
 
-    const isWishlisted = wishlistIds.includes(products.id)
+    const isWishlisted = wishlistIds.includes(products._id)
 
     const isLoggedIn = Boolean(user);
 
@@ -60,7 +60,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                             <FaHeart />
                         </button>
                     </div>
-                    <Link to={`/product/${products.id}`} className="flex flex-col items-center gap-3">
+                    <Link to={`/product/${products._id}`} className="flex flex-col items-center gap-3">
                         <img
                             src={products.image}
                             alt={products.name}
@@ -99,7 +99,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                 {showRemoveAction && (
                     <button
                         className="mt-2 w-full rounded-lg border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 cusror-pointer"
-                        onClick={() => dispatch(removeFromWishList(products.id))}
+                        onClick={() => dispatch(removeFromWishList(products._id))}
                         type="button"
                     >
                         Remove from wishlist
