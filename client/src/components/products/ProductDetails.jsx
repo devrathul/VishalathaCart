@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleWishlist } from '../../features/wishlist/wishlistSlice'
-import { addToCart } from "../../features/cart/cartSlice"
+import { addToCart, setCart } from "../../features/cart/cartSlice"
 import { addToOrders } from '../../features/orders/orderSlice'
 import { getProductById } from '../../services/commonServices';
+import { addCartItem } from "../../services/cartServices";
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -41,6 +42,8 @@ const formatPrice = (price) => new Intl.NumberFormat('en-IN', {
 const ProductDetailsContent = ({ product }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
+    const [isAdding, setIsAdding] = useState(false);
+    const [cartActionError, setCartActionError] = useState("");
     const user = useSelector(state => state.auth.user)
     const wishlistIds = useSelector(state => state.wishlists.value)
     const [activeTab, setActiveTab] = useState('Description')
@@ -59,19 +62,29 @@ const ProductDetailsContent = ({ product }) => {
         }
     }
 
-    const handleAddToCart = () => {
+    const handleAddToCart = async () => {
         if (!isLoggedIn) {
             navigate('/login')
             return
         }
 
-        dispatch(addToCart({
-            cartItems: {
-                customerID: user._id,
-                productID: product._id,
+        setCartActionError("");
+        setIsAdding(true);
+
+        try {
+            const cart = await addCartItem({
+                product: product._id,
                 quantity,
-            }
-        }))
+                selectedColor,
+                selectedVariant
+            });
+
+            dispatch(setCart(cart.items ?? []))
+        } catch (error) {
+            setCartActionError(error.message || "Unable to add this product to your cart");
+        } finally {
+            setIsAdding(false);
+        }
     }
 
     //const availableImages = product.images?.length ? product.images : [product.image]
@@ -119,9 +132,9 @@ const ProductDetailsContent = ({ product }) => {
         <div className="pb-10">
             <section className="grid gap-7 py-6 lg:grid-cols-[1.02fr_1.08fr]">
                 <div className="grid grid-cols-[58px_minmax(0,1fr)] gap-3 sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-4">
-                     <div className="flex flex-col gap-3">
-                        <img alt={product.name}className="h-full w-full object-contain" src={product.image} />
-                    </div> 
+                    <div className="flex flex-col gap-3">
+                        <img alt={product.name} className="h-full w-full object-contain" src={product.image} />
+                    </div>
 
                     <div className="relative flex min-h-85 items-center justify-center overflow-hidden rounded-xl border border-blue-100 bg-[#f2faff] sm:min-h-120">
                         <span className="absolute left-0 top-0 rounded-br-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
@@ -218,7 +231,7 @@ const ProductDetailsContent = ({ product }) => {
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                        <button className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400" disabled={product.stock <= 0} type="button"
+                        <button className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400" disabled={product.stock <= 0 || isAdding} type="button"
                             onClick={handleAddToCart}>
                             <FaCartShopping /> Add to Cart
                         </button>
@@ -233,6 +246,8 @@ const ProductDetailsContent = ({ product }) => {
                             Buy Now
                         </button>
                     </div>
+
+                    <div className='mt-4'>{cartActionError && <p role="alert">{cartActionError}</p>}</div>
                 </div>
             </section>
 
@@ -329,7 +344,7 @@ const ProductDetails = () => {
         return () => {
             isMounted = false
         }
-    },[]);
+    }, []);
 
 
     if (!productDetails) {

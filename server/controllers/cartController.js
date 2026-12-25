@@ -168,4 +168,24 @@ const removeCartItem = async (req, res) => {
     }
 }
 
-module.exports = { getCart, addToCart, updatedCartItem, removeCartItem };
+const clearCart = async (req, res) => {
+    try {
+        const cart = await Cart.findOne({ user: req.user.id });
+
+        if (!cart) {
+            return res.status(200).json({
+                user: req.user.id,
+                items: []
+            });
+        }
+
+        cart.items = [];
+        await cart.save();
+
+        return res.status(200).json(cart);
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { getCart, addToCart, updatedCartItem, removeCartItem, clearCart };

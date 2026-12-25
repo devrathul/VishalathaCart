@@ -1,24 +1,20 @@
 import { useSelector, useDispatch } from "react-redux"
-import { removeFromCart, removeAllFromCart, addQuantity, minusQuantity } from '../../features/cart/cartSlice'
+import { removeAllFromCart } from '../../features/cart/cartSlice'
 import { Link } from 'react-router'
 import { MdOutlineRemoveShoppingCart } from "react-icons/md";
-
-
-const productImages = import.meta.glob('../../assets/images/**/*', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-})
+import { useEffect, useState } from "react";
+import { fetchCart, removeCartItem, updateCartItem, clearCart } from "../../services/cartServices";
+import { setCart } from "../../features/cart/cartSlice";
 
 const ViewCart = () => {
 
     const dispatch = useDispatch()
+    const [cartError, setCartError] = useState("");
     const user = useSelector(state => state.auth.user);
     const isLoggedIn = Boolean(user);
     const viewcartItems = useSelector((state) => state.carts.value)
-    const products = useSelector((state) => state.productList.value)
     const cartList = viewcartItems.map((cartItem) => {
-        const product = products.find((item) => item.id === cartItem.productID)
+        const product = cartItem.product;
 
         if (!product) {
             return null
@@ -27,25 +23,83 @@ const ViewCart = () => {
         return {
             ...product,
             quantity: cartItem.quantity ?? 1,
-            cartID: cartItem.cartID ?? cartItem.productID,
-            productID: cartItem.productID,
-            customerID: cartItem.customerID,
+            cartID: cartItem._id,
+            productID: product._id,
+            selectedColor: cartItem.selectedColor,
+            selectedVariant: cartItem.selectedVariant,
         }
     }).filter(Boolean)
+
+    useEffect(() => {
+        if (!user) return;
+
+        let active = true;
+
+        const loadCart = async () => {
+            try {
+                const cart = await fetchCart();
+
+                if (active) {
+                    dispatch(setCart(cart.items ?? []));
+                }
+            } catch (error) {
+                if (active) {
+                    setCartError(error.message || "Unable to load cart");
+                }
+            }
+        };
+
+        loadCart();
+
+        return () => {
+            active = false;
+        };
+    }, [dispatch, user]);
+
+    const handleRemoveCartItem = async (itemId) => {
+        setCartError("");
+
+        try {
+            const cart = await removeCartItem(itemId);
+            dispatch(setCart(cart.items ?? []));
+        } catch (error) {
+            setCartError(error.message || "Unable to remove item from cart");
+        }
+    };
+
+    const handleQuantityChange = async (itemId, quantity) => {
+        setCartError("");
+
+        try {
+            const cart = await updateCartItem({ itemId, quantity });
+            dispatch(setCart(cart.items ?? []));
+        } catch (error) {
+            setCartError(error.message || "Unable to update item quantity");
+        }
+    };
+
+    const handleClearCart = async () => {
+        setCartError("");
+
+        try {
+            const cart = await clearCart();
+            dispatch(setCart(cart.items ?? []));
+        } catch (error) {
+            setCartError(error.message || "Unable to clear cart");
+        }
+    };
 
     const renderCartList = () => (
         <>
             <div className="flex items-center justify-between gap-3 p-4 border-b border-blue-100">
-                <button id="remove-selected" onClick={() => dispatch(removeAllFromCart())}
+                <button id="remove-selected" onClick={handleClearCart}
                     className="cursor-pointer flex gap-4 text-xs font-semibold text-blue-700 hover:text-red-500">
                     <MdOutlineRemoveShoppingCart size={24} /> Remove All
                 </button>
             </div>
             <div id="cart-items" className="px-4">
                 {cartList.map((cartitem) => {
-                    const imageUrl = cartitem.image?.startsWith('/')
-                        ? cartitem.image
-                        : productImages[`../../assets/images/${cartitem.image}`]
+                    const imageUrl = cartitem.image
 
                     return (
                         <article className="cart-item grid grid-cols-2 sm:grid-cols-[150px_minmax(0,1fr)_96px] gap-3 sm:gap-4 items-center py-5 border-b border-blue-100"
@@ -68,15 +122,15 @@ const ViewCart = () => {
                             </div>
                             <div className="col-span-2 sm:col-span-1 flex sm:flex-col items-center justify-between gap-3">
                                 <div className="flex items-center border border-blue-200 rounded-lg overflow-hidden">
-                                    <button className="cursor-pointer quantity-btn px-2.5 py-1.5 hover:bg-blue-50" data-action="minus" aria-label="Decrease quantity" disabled={cartitem.quantity <= 1} onClick={() => dispatch(minusQuantity(cartitem.cartID))}>−</button>
+                                    <button className="cursor-pointer quantity-btn px-2.5 py-1.5 hover:bg-blue-50" data-action="minus" aria-label="Decrease quantity" disabled={cartitem.quantity <= 1} onClick={() => handleQuantityChange(cartitem.cartID, cartitem.quantity - 1)}>−</button>
                                     <span className="quantity w-8 text-center text-sm">{cartitem.quantity}</span>
-                                    <button className="cursor-pointer quantity-btn px-2.5 py-1.5 hover:bg-blue-50" data-action="plus" aria-label="Increase quantity"
-                                        onClick={() => dispatch(addQuantity(cartitem.cartID))}>+</button>
+                                    <button className="cursor-pointer quantity-btn px-2.5 py-1.5 hover:bg-blue-50" data-action="plus" aria-label="Increase quantity" disabled={cartitem.quantity >= cartitem.stock}
+                                        onClick={() => handleQuantityChange(cartitem.cartID, cartitem.quantity + 1)}>+</button>
                                 </div>
 
                                 <span className="line-total font-bold">₹{cartitem.price * cartitem.quantity}</span>
 
-                                <button className="cursor-pointer flex gap-4 remove-item text-xs text-gray-500 hover:text-red-500" onClick={() => dispatch(removeFromCart(cartitem.productID))}><MdOutlineRemoveShoppingCart size={24} /> Remove</button>
+                                <button className="cursor-pointer flex gap-4 remove-item text-xs text-gray-500 hover:text-red-500" onClick={() => handleRemoveCartItem(cartitem.cartID)}><MdOutlineRemoveShoppingCart size={24} /> Remove</button>
                             </div>
                         </article>
                     )
@@ -97,6 +151,7 @@ const ViewCart = () => {
     return (
         <section className="py-10">
             <h1 className="mb-6 text-2xl font-bold text-[#092f5d]">My Cart</h1>
+            {cartError && <p role="alert">{cartError}</p>}
             <div className="grid grid-cols-1 lg:grid-cols-1 gap-5 items-start">
                 {isLoggedIn ? (
                     <div className="lg:col-span-2 border border-blue-100 rounded-xl overflow-hidden bg-white">

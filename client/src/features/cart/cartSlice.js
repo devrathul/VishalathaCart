@@ -42,10 +42,12 @@ export const cartSlice = createSlice({
             if (cartItem && cartItem.quantity > 1) {
                 cartItem.quantity -= 1
             }
+        }, setCart: (state, action) => {
+            state.value = action.payload;
         }
     }
 })
 
-export const { addToCart, removeFromCart, removeAllFromCart, addQuantity, minusQuantity } = cartSlice.actions
+export const { addToCart, removeFromCart, removeAllFromCart, addQuantity, minusQuantity, setCart } = cartSlice.actions
 
 export default cartSlice.reducer
