@@ -1,14 +1,15 @@
 import { Link, useNavigate, useLocation } from 'react-router'
-import { useDispatch } from 'react-redux'
 import { useState, useEffect } from 'react'
-import Cookies from 'js-cookie'
 import { setUser } from '../../features/auth/authSlice'
-import { loginUser, checkUserExists, getCurrentUser } from '../../services/userServices'
+import { loginUser, checkUserExists } from '../../services/userServices'
+import { useDispatch, useSelector } from 'react-redux';
+
 
 const SignIn = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const location = useLocation();
+    const user = useSelector(state => state.auth.user);
     const [showPassword, setShowPassword] = useState(false)
     const [mobileOrEmail, setMobileOrEmail] = useState(location.state?.identifier ?? '');
     const [password, setPassword] = useState('')
@@ -44,29 +45,9 @@ const SignIn = () => {
                 identifier: mobileOrEmail.trim(),
                 password,
             })
-
-            const loggedInUser = response.data
-            const loginProfile = {
-                firstName: loggedInUser.firstname,
-                lastName: loggedInUser.lastname,
-                role: loggedInUser.role,
-            }
-
-            Cookies.set('loginProfile', JSON.stringify(loginProfile), { expires: 7 })
-
-            dispatch(setUser(loginProfile))
-
-            const requestedPath = location.state?.from?.pathname;
-            let destination;
-
-            if (loginProfile.role === 'admin') {
-                destination = requestedPath?.startsWith("/admin") ? requestedPath : "/admin";
-            } else {
-                destination = requestedPath && !requestedPath.startsWith("/admin") ? requestedPath : "/";
-            }
-
-            navigate(destination, { replace: true });
-            setErrorMsg("")
+            const loggedInUser = response.data;
+            dispatch(setUser(loggedInUser));
+            setErrorMsg("");            
         } catch (error) {
             setErrorMsg(error?.message || 'Email/phone or password is incorrect')
         }
@@ -81,45 +62,15 @@ const SignIn = () => {
     }
 
     useEffect(() => {
-        let active = true;
+        if (!user) return;
 
-        const checkExistingSession = async () => {
-            try {
-                const response = await getCurrentUser();
+        const requestedPath = location.state?.from?.pathname;
+        const destination = user.role === "admin"
+            ? requestedPath?.startsWith("/admin") ? requestedPath : "/admin/products"
+            : requestedPath && !requestedPath.startsWith("/admin") ? requestedPath : "/";
 
-                if (!active) return;
-
-                const currentUser = response?.data;
-
-                if (!currentUser || typeof currentUser.role !== "string") {
-                    setErrorMsg("The server returned an invalid session response.");
-                    return;
-                }
-
-                const requestedPath = location.state?.from?.pathname;
-
-                const destination = currentUser.role === "admin" ? requestedPath?.startsWith("/admin") ? requestedPath : "/admin/products" : requestedPath && !requestedPath.startsWith("/admin") ? requestedPath : "/";
-
-                navigate(destination, { replace: true });
-            } catch (error) {
-                if (!active) return;
-
-                if (error.status === 401) {
-                    Cookies.remove("loginProfile");
-                    dispatch(setUser(null));
-                    return;
-                }
-
-                setErrorMsg(error.message || "Unable to verify your session.");
-            }
-        };
-
-        checkExistingSession();
-
-        return () => {
-            active = false;
-        };
-    }, [dispatch, location.state?.from?.pathname, navigate]);
+        navigate(destination, { replace: true });
+    }, [user, location.state?.from?.pathname, navigate]);
 
     return (
         <>

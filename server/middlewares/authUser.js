@@ -14,7 +14,7 @@ const authUser = async (req, res, next) => {
             return res.status(401).json({ message: "Invalid or expired authentication token" });
         }
 
-        const user = await Users.findById(payload.id).select("_id role");
+        const user = await Users.findById(payload.id).select("_id role firstname lastname");
 
         if (!user) {
             return res.status(401).json({ message: "Invalid or expired authentication token" });
@@ -22,6 +22,8 @@ const authUser = async (req, res, next) => {
 
         req.user = {
             id: user._id.toString(),
+            firstname: user.firstname,
+            lastname: user.lastname,
             role: user.role,
         };
 

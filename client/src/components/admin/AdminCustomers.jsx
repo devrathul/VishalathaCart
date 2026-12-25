@@ -88,7 +88,7 @@ const AdminCustomers = () => {
                         </thead>
                         <tbody id="customerTable">
                             {filteredUserList.map((user) => (<tr className="h-12.5 border-b border-blue-100 hover:bg-blue-50">
-                                <td className="px-3">{user.firstName} {user.lastName}</td>
+                                <td className="px-3">{user.firstname} {user.lastname}</td>
                                 <td className="px-3">{user.email}</td>
                                 <td className="px-3">{user.phone}</td>
                                 <td className="px-3">

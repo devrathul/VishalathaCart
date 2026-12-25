@@ -1,13 +1,13 @@
 import { useSelector } from 'react-redux'
 import ProductCard from '../products/ProductCard'
-import Cookies from 'js-cookie'
 import { Link } from 'react-router'
 
 const Wishlist = () => {
+    const user = useSelector(state => state.auth.user);
     const products = useSelector(state => state.productList.value)
     const wishlistIds = useSelector(state => state.wishlists.value)
     const wishlistedProducts = products.filter(product => wishlistIds.includes(product.id))
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
+    const isLoggedIn = Boolean(user);
 
     return (
         <section className="py-10">

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
+import { useDispatch } from "react-redux";
+import { clearUser, setUser } from "../features/auth/authSlice";
 import { getCurrentUser } from "../services/userServices";
 
 export default function ProtectedRoute({ allowedRoles }) {
     const location = useLocation();
+    const dispatch = useDispatch();
     const [session, setSession] = useState({
         loading: true,
         user: null,
@@ -28,6 +31,7 @@ export default function ProtectedRoute({ allowedRoles }) {
                     return;
                 }
 
+                dispatch(setUser(response.data));
                 setSession({
                     loading: false,
                     user: response.data,
@@ -37,6 +41,7 @@ export default function ProtectedRoute({ allowedRoles }) {
                 if (!active) return;
 
                 if (error.status === 401) {
+                    dispatch(clearUser());
                     setSession({ loading: false, user: null, error: "" });
                     return;
                 }
@@ -55,7 +60,7 @@ export default function ProtectedRoute({ allowedRoles }) {
             active = false;
         };
 
-    }, []);
+    }, [dispatch]);
 
     if (session.loading) {
         return <p role="status">Checking your session...</p>;

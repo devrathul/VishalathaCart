@@ -3,31 +3,26 @@ import { AiOutlineProduct, AiOutlineShoppingCart } from "react-icons/ai";
 import { BiCategory } from "react-icons/bi";
 import { IoPersonOutline, IoLogOutOutline } from "react-icons/io5";
 import footerlogo from '/images/logo-footer.png'
-import Cookies from 'js-cookie'
 import { useDispatch } from 'react-redux'
-import { setUser } from '../../features/auth/authSlice'
-//import { useState } from "react";
+import { clearUser } from '../../features/auth/authSlice'
+import { useState } from "react";
 import { logoutUser } from "../../services/userServices";
 
 
 const AdminHeader = () => {
-
-    //const [logoutError, setLogoutError] = useState("");
-
+    const [logoutError, setLogoutError] = useState("");
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
     const onLogOut = async () => {
-        //setLogoutError("");
+        setLogoutError("");
 
         try {
             await logoutUser();
-            Cookies.remove("loginProfile");
-            dispatch(setUser(null));
+            dispatch(clearUser());
             navigate("/", { replace: true });
         } catch (error) {
-            console.log(error.message)
-            //setLogoutError(error.message || "Unable to log out");
+            setLogoutError(error.message || "Unable to log out. Please try again.");
         }
     };
 
@@ -69,6 +64,11 @@ const AdminHeader = () => {
             </nav>
 
             <div className="logout-area mx-5 border-t border-blue-400/30 py-5">
+                {logoutError && (
+                    <p role="alert" className="mb-3 text-sm text-red-300">
+                        {logoutError}
+                    </p>
+                )}
                 <button className=" flex items-center gap-5 logout-label text-sm hover:text-blue-300 cursor-pointer" onClick={onLogOut}>
                     <IoLogOutOutline className="h-5.5 w-5.5 shrink-0" /> Logout
                 </button>

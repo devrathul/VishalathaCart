@@ -4,7 +4,6 @@ import { FaHeart } from "react-icons/fa6"
 import { removeFromWishList, toggleWishlist } from "../../features/wishlist/wishlistSlice"
 import { addToCart } from "../../features/cart/cartSlice"
 import Rating from "../common/Rating"
-import Cookies from 'js-cookie'
 import { v4 as uuidv4 } from 'uuid';
 
 const ProductCard = ({ products, showRemoveAction = false }) => {
@@ -15,7 +14,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
 
     const isWishlisted = wishlistIds.includes(products.id)
 
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
+    const isLoggedIn = Boolean(user);
 
     const handleWishlistClick = () => {
         if (isLoggedIn) {

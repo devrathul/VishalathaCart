@@ -1,16 +1,15 @@
-import Cookies from 'js-cookie'
 import { Link } from 'react-router'
 import { useSelector } from "react-redux"
 
 
 
 const ViewOrder = () => {
-
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
     const user = useSelector(state => state.auth.user)
+    const isLoggedIn = Boolean(user);
+
     const orderlist = useSelector((state) => state.orders.value)
 
-    const activeUserOrderList = orderlist.filter(orderItem => orderItem.customerId == user.id)
+    const activeUserOrderList = user ? orderlist.filter(order => order.customerId === user.id) : [];
 
     const renderEmptyOrder = () => (
         <div id="empty-cart" className="text-center py-14 px-4">

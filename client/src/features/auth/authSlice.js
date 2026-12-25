@@ -1,20 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit'
-import Cookies from 'js-cookie'
-
-const getStoredUser = () => {
-    try {
-        const profile = Cookies.get('loginProfile')
-        return profile ? JSON.parse(profile) : null
-    } catch {
-        Cookies.remove('loginProfile')
-        return null
-    }
-}
 
 const authSlice = createSlice({
     name: 'auth',
     initialState: {
-        user: getStoredUser(),
+        user: null,
     },
     reducers: {
         setUser: (state, action) => {

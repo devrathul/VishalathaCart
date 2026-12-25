@@ -1,7 +1,6 @@
 import { useSelector, useDispatch } from "react-redux"
 import { removeFromCart, removeAllFromCart, addQuantity, minusQuantity } from '../../features/cart/cartSlice'
 import { Link } from 'react-router'
-import Cookies from 'js-cookie'
 import { MdOutlineRemoveShoppingCart } from "react-icons/md";
 
 
@@ -14,6 +13,8 @@ const productImages = import.meta.glob('../../assets/images/**/*', {
 const ViewCart = () => {
 
     const dispatch = useDispatch()
+    const user = useSelector(state => state.auth.user);
+    const isLoggedIn = Boolean(user);
     const viewcartItems = useSelector((state) => state.carts.value)
     const products = useSelector((state) => state.productList.value)
     const cartList = viewcartItems.map((cartItem) => {
@@ -30,13 +31,11 @@ const ViewCart = () => {
             productID: cartItem.productID,
             customerID: cartItem.customerID,
         }
-    })
-        .filter(Boolean)
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
+    }).filter(Boolean)
 
     const renderCartList = () => (
         <>
-            <div className="flex items-center justify-between gap-3 p-4 border-b border-blue-100">               
+            <div className="flex items-center justify-between gap-3 p-4 border-b border-blue-100">
                 <button id="remove-selected" onClick={() => dispatch(removeAllFromCart())}
                     className="cursor-pointer flex gap-4 text-xs font-semibold text-blue-700 hover:text-red-500">
                     <MdOutlineRemoveShoppingCart size={24} /> Remove All

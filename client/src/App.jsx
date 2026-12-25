@@ -33,9 +33,6 @@ const router = createBrowserRouter([
       { index: true, Component: Home },
       { path: "/products", Component: Products },
       { path: "/product/:productId", Component: ProductDetails },
-      { path: "/wishlist", Component: Wishlist },
-      { path: "/cart", Component: ViewCart },
-      { path: "/vieworders", Component: ViewOrder },
       { path: "/about", Component: About },
       { path: "/contact", Component: ContactUs },
       { path: "/login", Component: SignIn },
@@ -44,9 +41,9 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          { path: "wishlist", Component: Wishlist },
-          { path: "cart", Component: ViewCart },
-          { path: "vieworders", Component: ViewOrder },
+          { path: "/wishlist", Component: Wishlist },
+          { path: "/cart", Component: ViewCart },
+          { path: "/vieworders", Component: ViewOrder },
         ],
       },
     ],

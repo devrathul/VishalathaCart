@@ -89,6 +89,7 @@ const login = async (req, res) => {
 
         return res.status(200).json({
             data: {
+                id: user._id.toString(),
                 firstname: user.firstname,
                 lastname: user.lastname,
                 role: user.role,
@@ -113,10 +114,7 @@ const logout = (req, res) => {
 
 const getCurrentUser = (req, res) => {
     return res.status(200).json({
-        data: {
-            id: req.user.id,
-            role: req.user.role,
-        },
+        data: req.user,
     });
 };
 

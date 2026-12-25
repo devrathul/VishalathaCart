@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import { toggleWishlist } from '../../features/wishlist/wishlistSlice'
 import { addToCart } from "../../features/cart/cartSlice"
 import { addToOrders } from '../../features/orders/orderSlice'
-import Cookies from 'js-cookie'
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -50,16 +49,16 @@ const getImageUrl = (imageName) => imageName?.startsWith('/')
 
 const ProductDetailsContent = ({ product, products }) => {
     const dispatch = useDispatch()
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
     const navigate = useNavigate()
-    const wishlistIds = useSelector(state => state.wishlists.value)
     const user = useSelector(state => state.auth.user)
+    const wishlistIds = useSelector(state => state.wishlists.value)
     const [activeTab, setActiveTab] = useState('Description')
     const [quantity, setQuantity] = useState(1)
     const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || '')
     const [selectedVariant, setSelectedVariant] = useState(product?.storage?.[0] || product?.sizes?.[0] || '')
     const [selectedImage, setSelectedImage] = useState(product?.image || '')
     const isWishlisted = wishlistIds.includes(product.id)
+    const isLoggedIn = Boolean(user);
 
     const handleWishlistClick = () => {
         if (isLoggedIn) {

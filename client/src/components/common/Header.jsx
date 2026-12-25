@@ -4,8 +4,7 @@ import { AiOutlineClose, AiOutlineMenu } from 'react-icons/ai';
 import { FaCartShopping, FaHeart, FaRegCircleUser } from "react-icons/fa6";
 import logo from '/images/logo.png'
 import { useSelector, useDispatch } from 'react-redux'
-import { setUser } from '../../features/auth/authSlice'
-import Cookies from 'js-cookie'
+import { clearUser } from '../../features/auth/authSlice'
 import { logoutUser } from "../../services/userServices";
 
 const Header = () => {
@@ -13,8 +12,8 @@ const Header = () => {
     const [nav, setNav] = useState(false);
     const navigate = useNavigate();
 
-    //const [logoutError, setLogoutError] = useState("");
-
+    const [logoutError, setLogoutError] = useState("");
+    console.log(logoutError)
     const handleNav = () => {
         setNav(!nav);
     };
@@ -22,7 +21,7 @@ const Header = () => {
     const user = useSelector(state => state.auth.user)
     const wishlistCount = useSelector(state => state.wishlists.value.length)
 
-    const isLoggedIn = Cookies.get('loginProfile') ? true : false
+    const isLoggedIn = Boolean(user)
 
     const dispatch = useDispatch()
 
@@ -50,17 +49,16 @@ const Header = () => {
     }, []);
 
     const handleLogout = async () => {
-        //setLogoutError("");
+        setLogoutError("");
 
         try {
             await logoutUser();
-            Cookies.remove("loginProfile");
-            dispatch(setUser(null));
+            dispatch(clearUser());
             setIsProfileOpen(false);
             navigate("/", { replace: true });
         } catch (error) {
             console.log(error.message)
-            //setLogoutError(error.message || "Unable to log out");
+            setLogoutError(error.message || "Unable to log out. Please try again.");
         }
     }
 
@@ -85,7 +83,7 @@ const Header = () => {
                                             className="flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                         >
                                             <img src="https://readymadeui.com/team-1.webp" alt="profile-pic" className="size-9 border border-slate-300 rounded-full" />
-                                            <span className="ml-2 text-sm text-left"><span className="text-xs">Hello,</span> <br />{user.firstName} {user.lastName}</span>
+                                            <span className="ml-2 text-sm text-left"><span className="text-xs">Hello,</span> <br />{user.firstname} {user.lastname}</span>
                                         </button>
 
                                         <ul
@@ -97,6 +95,13 @@ const Header = () => {
                                                     Logout
                                                 </button>
                                             </li>
+                                            {logoutError && (
+                                                <li>
+                                                    <p role="alert" className="px-2 py-1 text-sm text-red-600">
+                                                        {logoutError}
+                                                    </p>
+                                                </li>
+                                            )}
                                         </ul>
                                     </div>
                                 )}
