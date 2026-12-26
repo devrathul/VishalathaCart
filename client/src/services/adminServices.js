@@ -55,3 +55,24 @@ export const deleteCategory = async (categoryId) => {
         throw error.response?.data ?? { message: error.message };
     }
 };
+
+export const getAdminCustomers = async () => {
+    try {
+        const response = await axiosInstance.get("/api/admin/customers");
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const updateAdminCustomerStatus = async (customerId, status) => {
+    try {
+        const response = await axiosInstance.patch(
+            `/api/admin/customers/${customerId}/status`,
+            { status }
+        );
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};

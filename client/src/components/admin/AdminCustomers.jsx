@@ -1,120 +1,150 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { MdOutlineDelete } from "react-icons/md";
-import { removeUser, updateUserStatus } from '../../features/users/usersSlice'
-import {useState} from 'react'
+import { useEffect, useState } from "react";
+import { getAdminCustomers, updateAdminCustomerStatus } from "../../services/adminServices";
 
 const AdminCustomers = () => {
+    const [customers, setCustomers] = useState([]);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [updatingCustomerId, setUpdatingCustomerId] = useState(null);
 
-    const [searchCustomerItem, setSearchCustomerItem] = useState('')
-    const [customerStatus, setCustomerStatus] = useState('')
+    useEffect(() => {
+        let active = true;
 
-    const usersList = useSelector((state) => state.users.value);
+        const loadCustomers = async () => {
+            try {
+                const response = await getAdminCustomers();
 
-    const searchTerm = searchCustomerItem.trim().toLowerCase()
+                if (!Array.isArray(response.data)) {
+                    throw new Error("The server returned an invalid customers response.");
+                }
 
-    const filteredUserList = usersList.filter((user) => {
+                if (active) setCustomers(response.data);
+            } catch (loadError) {
+                if (active) {
+                    setError(loadError.message || "Unable to load customers.");
+                }
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
 
-        const userList = user.role !== 'admin'
+        loadCustomers();
 
-         const matchesSearch = !searchTerm || [
-            user.id,
-            user.firstName,
-            user.email,
-            user.phone,
-        ].some(value => String(value ?? '').toLowerCase().includes(searchTerm))
+        return () => {
+            active = false;
+        };
+    }, []);
 
-        const customerStatusFilterlist = !customerStatus || customerStatus === user.status
+    const searchTerm = search.trim().toLowerCase();
 
-        return userList & matchesSearch & customerStatusFilterlist
-    })
+    const filteredCustomers = customers.filter((customer) =>
+        [
+            customer.id,
+            `${customer.firstname} ${customer.lastname}`,
+            customer.email,
+            customer.phone
+        ].some((value) => String(value ?? "").toLowerCase().includes(searchTerm))
+    );
 
-    const onUsers = (event) => {
-        setSearchCustomerItem(event.target.value)
-    }
+    const handleStatusChange = async (customerId, status) => {
+        setError("");
+        setUpdatingCustomerId(customerId);
 
-    const onCustomerStatus = (event) => {
-        setCustomerStatus(event.target.value)
-    }
+        try {
+            const response = await updateAdminCustomerStatus(customerId, status);
 
-    const statusOptions = ['active', 'inactive']
-
-    const dispatch = useDispatch()
+            setCustomers((currentCustomers) =>
+                currentCustomers.map((customer) =>
+                    customer.id === response.data.id ? response.data : customer
+                )
+            );
+        } catch (updateError) {
+            setError(updateError.message || "Unable to update customer status.");
+        } finally {
+            setUpdatingCustomerId(null);
+        }
+    };
 
     return (
-        <>
-            <section className="mb-5 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 className="page-title text-[29px] font-bold tracking-tight text-[#0b2856]">Customers</h2>
-                    <p className="mt-1 text-[14px] text-[#527bb9]">
-                        Manage your store customers. Add, edit, or remove customers from your database.
-                    </p>
-                </div>
-            </section>
+        <section>
+            <div className="mb-5">
+                <h2 className="page-title text-[29px] font-bold tracking-tight text-[#0b2856]">
+                    Customers
+                </h2>
+                <p className="mt-1 text-[14px] text-[#527bb9]">
+                    View registered customers.
+                </p>
+            </div>
 
-            <section className="rounded-xl border border-blue-100
-                    bg-white p-3 shadow-sm sm:p-4">
+            <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-sm sm:p-4">
+                <input
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search by name, email, phone, or customer ID..."
+                    className="mb-4 h-10 w-full rounded-lg border border-blue-100 bg-slate-50/50 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                />
 
-                <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-2">
+                {error && <p className="mb-3 text-red-600" role="alert">{error}</p>}
+                {loading && <p role="status">Loading customers...</p>}
 
-                    <div className="relative xl:col-span-1">
-                        <i data-lucide="search"
-                            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-
-                        <input id="searchInput" type="search"
-                            placeholder="Search by name, email, phone, or customer ID..."
-                            className="h-10 w-full rounded-lg border border-blue-100 bg-slate-50/50 pl-10 pr-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" onChange={onUsers} />
+                {!loading && !error && (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                            <thead>
+                                <tr className="h-10 bg-[#f2f7fc] text-[#153d7d]">
+                                    <th className="px-3 font-semibold">Customer</th>
+                                    <th className="px-3 font-semibold">Email</th>
+                                    <th className="px-3 font-semibold">Phone</th>
+                                    <th className="px-3 font-semibold">Joined</th>
+                                    <th className="px-3 font-semibold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredCustomers.map((customer) => (
+                                    <tr
+                                        key={customer.id}
+                                        className="h-12 border-b border-blue-100 hover:bg-blue-50"
+                                    >
+                                        <td className="px-3">
+                                            {customer.firstname} {customer.lastname}
+                                        </td>
+                                        <td className="px-3">{customer.email}</td>
+                                        <td className="px-3">{customer.phone || "—"}</td>
+                                        <td className="px-3">
+                                            {customer.createdAt
+                                                ? new Date(customer.createdAt).toLocaleDateString()
+                                                : "—"}
+                                        </td>
+                                        <td className="px-3">
+                                            <select
+                                                aria-label={`Status for ${customer.firstname} ${customer.lastname}`}
+                                                value={customer.status}
+                                                disabled={updatingCustomerId === customer.id}
+                                                onChange={(event) => handleStatusChange(customer.id, event.target.value)}
+                                                className="h-9 cursor-pointer rounded-lg border border-blue-100 bg-white px-2 text-xs disabled:opacity-50"
+                                            >
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {filteredCustomers.length === 0 && (
+                                    <tr>
+                                        <td colSpan="4" className="px-3 py-8 text-center text-slate-500">
+                                            No customers found.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
+                )}
+            </div>
+        </section>
+    );
+};
 
-                    <select id="statusFilter"
-                        className="h-10 rounded-lg border border-blue-100 bg-white px-3 text-sm outline-none focus:border-blue-400" onChange={onCustomerStatus}>
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
-
-                    <input id="dateFilter" type="date" className="hidden h-10 rounded-lg border border-blue-100 px-3 text-sm" />
-                </div>
-
-                <div className="custom-scrollbar overflow-x-auto pt-3">
-                    <table className="w-full min-w-250 border-collapse text-left text-[12px]">
-                        <thead>
-                            <tr className="h-9.75 rounded-lg bg-[#f2f7fc] text-[#153d7d]">
-                                <th className="px-3 font-semibold">Customer</th>
-                                <th className="px-3 font-semibold">Email</th>
-                                <th className="px-3 font-semibold">Phone</th>
-                                <th className="px-3 font-semibold">Status</th>
-                                <th className="rounded-r-lg px-3 text-center font-semiboldpx-3 py-3 text-center font-semibold">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="customerTable">
-                            {filteredUserList.map((user) => (<tr className="h-12.5 border-b border-blue-100 hover:bg-blue-50">
-                                <td className="px-3">{user.firstname} {user.lastname}</td>
-                                <td className="px-3">{user.email}</td>
-                                <td className="px-3">{user.phone}</td>
-                                <td className="px-3">
-                                    <select name="" id="" className="h-9 rounded-lg border border-blue-100 bg-white px-2 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 cursor-pointer" value={user.status} onChange={(event) => dispatch(updateUserStatus({
-                                        userID: user.id,
-                                        userStatus: event.target.value,
-                                    }))}>
-                                        {statusOptions.map((status) => (
-                                            <option key={status} value={status}>
-                                                {status}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </td>
-                                <td className="rounded-r-lg px-3 text-center flex items-center align-center justify-center h-12.5 gap-5">
-                                    <button className="ml-2 text-red-600 hover:text-red-900 cursor-pointer" onClick={() => { dispatch(removeUser(user.id)) }}>
-                                        <MdOutlineDelete className="h-5 w-5" />
-                                    </button>
-                                </td>
-                            </tr>))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </>
-    )
-}
-
-export default AdminCustomers
+export default AdminCustomers;
