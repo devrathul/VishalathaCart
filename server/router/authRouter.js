@@ -3,6 +3,7 @@ const upload = require("../middlewares/multer");
 const authController = require('../controllers/authController')
 const userProfileController = require("../controllers/userProfileController");
 const adminCustomerController = require("../controllers/adminCustomerController");
+const adminController = require("../controllers/adminController")
 const authUser = require("../middlewares/authUser");
 const authorizeRole = require("../middlewares/authorizeRole");
 
@@ -22,6 +23,12 @@ router.patch(
     authUser,
     authorizeRole("admin"),
     adminCustomerController.updateCustomerStatus
+);
+router.get(
+    "/admin/dashboard/counts",
+    authUser,
+    authorizeRole("admin"),
+    adminController.getDashboardCounts
 );
 
 module.exports = router

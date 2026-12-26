@@ -199,13 +199,19 @@ const ProductForm = ({ productId, productToEdit }) => {
                 const value = color.trim()
                 if (!value) return []
 
-                const parsed = JSON.parse(value)
-                if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
-                    return parsed.map((item) => item.trim()).filter(Boolean)
+                try {
+                    const parsed = JSON.parse(value)
+
+                    if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
+                        return parsed.map((item) => item.trim()).filter(Boolean)
+                    }
+                } catch {
+                    // Not JSON, so treat it as a plain color name
                 }
 
                 return [value]
             })
+
             const cleanedSpecifications = specifications.reduce((result, specification) => {
                 const field = specification.field.trim()
                 const value = specification.value.trim()

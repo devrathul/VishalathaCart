@@ -23,8 +23,8 @@ export const updateCategoryById = createAsyncThunk('categories/updateCategoryByI
 
 export const deleteCategoryById = createAsyncThunk('categories/deleteCategoryById', async (categoryId) => {
     try {
-        const response = await deleteCategory(categoryId)
-        return response
+        await deleteCategory(categoryId);
+        return categoryId
     }
     catch (error) {
         throw error.response?.data ?? { message: error.message };

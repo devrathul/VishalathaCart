@@ -76,3 +76,33 @@ export const updateAdminCustomerStatus = async (customerId, status) => {
         throw error.response?.data ?? { message: error.message };
     }
 };
+
+export const getAdminOrders = async () => {
+    try {
+        const response = await axiosInstance.get("/api/admin/orders");
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const updateAdminOrderDeliveryStatus = async (orderId, deliveryStatus) => {
+    try {
+        const response = await axiosInstance.patch(
+            `/api/admin/orders/${orderId}/delivery-status`,
+            { deliveryStatus }
+        );
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const getAdminDashboardCounts = async () => {
+    try {
+        const response = await axiosInstance.get("/api/admin/dashboard/counts");
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};

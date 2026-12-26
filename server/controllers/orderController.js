@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const Order = require("../models/Order");
+const Order = require("../models/order");
 const Cart = require("../models/cart");
 const Product = require("../models/Product");
 const Users = require("../models/Users");
@@ -439,4 +439,85 @@ const verifyRazorpayPayment = async (req, res) => {
     }
 };
 
-module.exports = { getOrders, createOrder, createRazorpayOrder, verifyRazorpayPayment };
+const getAdminOrders = async (req, res) => {
+    try {
+        const orders = await Order.find()
+            .populate("user", "firstname lastname email")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            data: orders.map((order) => ({
+                id: order._id.toString(),
+                customerId: order.user?._id.toString() ?? "",
+                customer: order.user
+                    ? {
+                        firstname: order.user.firstname,
+                        lastname: order.user.lastname,
+                        email: order.user.email
+                    }
+                    : null,
+                orderDate: order.createdAt,
+                totalAmount: order.totalAmount,
+                paymentMethod: order.paymentMethod,
+                paymentStatus: order.paymentStatus,
+                deliveryStatus: order.deliveryStatus
+            }))
+        });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+const updateAdminOrderDeliveryStatus = async (req, res) => {
+    const { orderId } = req.params;
+    const { deliveryStatus } = req.body;
+    const allowedStatuses = ["Processing", "Shipped", "Delivered"];
+
+    if (!mongoose.isValidObjectId(orderId)) {
+        return res.status(400).json({ message: "Invalid order ID" });
+    }
+
+    if (!allowedStatuses.includes(deliveryStatus)) {
+        return res.status(400).json({ message: "Invalid delivery status" });
+    }
+
+    try {
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" });
+        }
+
+        if (
+            order.paymentMethod === "RAZORPAY" &&
+            order.paymentStatus !== "Paid" &&
+            ["Shipped", "Delivered"].includes(deliveryStatus)
+        ) {
+            return res.status(409).json({
+                message: "An unpaid Razorpay order cannot be shipped or delivered"
+            });
+        }
+
+        order.deliveryStatus = deliveryStatus;
+        await order.save();
+
+        return res.status(200).json({
+            data: {
+                id: order._id.toString(),
+                deliveryStatus: order.deliveryStatus
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = {
+    getOrders,
+    createOrder,
+    createRazorpayOrder,
+    verifyRazorpayPayment,
+    getAdminOrders,
+    updateAdminOrderDeliveryStatus
+};

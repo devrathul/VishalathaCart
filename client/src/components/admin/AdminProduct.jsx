@@ -1,10 +1,11 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { FiPlus, FiEdit } from "react-icons/fi";
 import { MdOutlineDelete } from "react-icons/md";
-import { toggleCategory, setProducts } from '../../features/products/productsSlice';
 import { Link } from 'react-router';
 import { useState, useEffect } from 'react'
 import { IoMdSearch } from "react-icons/io";
+import { setProducts } from '../../features/products/productsSlice';
+import { fetchCategories } from "../../features/categories/categoriesSlice";
 import { getAllProducts } from '../../services/commonServices';
 import { deleteProduct } from '../../services/adminServices';
 
@@ -18,6 +19,7 @@ const AdminProduct = () => {
     const [sortOption, setSortOption] = useState('0')
     const [productStatus, setStatus] = useState('')
     const [loadError, setLoadError] = useState('')
+    const [isLoadingProducts, setIsLoadingProducts] = useState(true);
     const productList = useSelector((state) => state.productList.value);
     const categoryList = useSelector((state) => state.categories.value).filter((category) => category.status === "active");
 
@@ -34,12 +36,12 @@ const AdminProduct = () => {
             product.description
         ].some(value => String(value ?? '').toLowerCase().includes(searchTerm))
 
-        const matchesCategory = categoryItem.length === 0 || categoryItem.includes(product.category)
+        const matchesCategory = !categoryItem || categoryItem === product.category
 
         const statusCheck = !productStatus || productStatus === product.status
-        console.log(statusCheck)
 
-        return matchesSearch & matchesCategory & statusCheck
+
+        return matchesSearch && matchesCategory && statusCheck
     })
 
     const sortedProducts = [...filteredProducts].sort((productA, productB) => {
@@ -54,7 +56,7 @@ const AdminProduct = () => {
             case '2':
                 return ratingB - ratingA
             case '3':
-                return Number(productB._id) - Number(productA._id)
+                return String(productB._id).localeCompare(String(productA._id));
             case '4':
                 return priceA - priceB
             case '5':
@@ -67,7 +69,6 @@ const AdminProduct = () => {
 
     const onCategoriesFilter = (event) => {
         setCategoryItem(event.target.value)
-        toggleCategory(categoryItem)
     }
 
     const onSearch = (event) => {
@@ -104,9 +105,14 @@ const AdminProduct = () => {
                 if (isMounted) {
                     setLoadError(error?.message ?? 'Unable to load products.')
                 }
+            } finally {
+                if (isMounted) {
+                    setIsLoadingProducts(false);
+                }
             }
         }
 
+        dispatch(fetchCategories());
         loadProducts()
         return () => {
             isMounted = false
@@ -214,9 +220,17 @@ const AdminProduct = () => {
                         </tbody>
                     </table>
 
-                    <p id="emptyMessage" className="hidden py-12 text-center text-sm text-slate-500">
-                        No products found. Try changing your search or filters.
-                    </p>
+                    {isLoadingProducts ? (
+                        <p className="py-12 text-center text-sm text-slate-500" role="status">
+                            Loading products...
+                        </p>
+                    ) : sortedProducts.length === 0 ? (
+                        <p className="py-12 text-center text-sm text-slate-500">
+                            {productList.length === 0
+                                ? "No products are available yet."
+                                : "No products match your search or filters."}
+                        </p>
+                    ) : null}
                 </div>
 
             </section>

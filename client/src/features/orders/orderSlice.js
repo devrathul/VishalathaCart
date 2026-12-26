@@ -84,20 +84,12 @@ export const orderSlice = createSlice({
 
   },
   reducers: {
-    updateDeliveryStatus: (state, action) => {
-      const { orderId, deliveryStatus } = action.payload
-      const order = state.value.find((item) => item.id === orderId)
-
-      if (order) {
-        order.deliveryStatus = deliveryStatus
-      }
-    },
     addToOrders: (state, action) => {
       state.value = [...state.value, action.payload]
     }
   }
 })
 
-export const { updateDeliveryStatus,addToOrders } = orderSlice.actions
+export const { addToOrders } = orderSlice.actions
 
 export default orderSlice.reducer

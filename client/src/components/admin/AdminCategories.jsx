@@ -15,8 +15,6 @@ const AdminCategories = () => {
     const [searchCategoryItem, setSearchCategoryItem] = useState('')
     const [categoryStatus, setCategoryStatus] = useState('')
     const { value: categoriesList, loading, error } = useSelector((state) => state.categories)
-    console.log('categories list loading:', loading)
-    console.log('categories list error:', error)
 
     useEffect(() => { dispatch(fetchCategories()) }, [dispatch])
 
@@ -145,12 +143,18 @@ const AdminCategories = () => {
                         </tbody>
                     </table>
 
-                    {filterategories.length === 0 && (
-                        <p id="emptyMessage" className="py-10 text-center text-sm text-slate-500">
-                            No categories found.
-                        </p>
-                    )}
+
                 </div>
+                {error && (
+                    <p className="py-12 text-center text-sm text-red-600" role="alert">
+                        {error}
+                    </p>
+                )}
+                {loading && (
+                    <p className="py-12 text-center text-sm text-slate-500" role="status">
+                        Loading categories...
+                    </p>
+                )}
             </section>
         </>
     )
