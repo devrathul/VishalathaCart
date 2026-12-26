@@ -12,6 +12,7 @@ const ViewCart = () => {
     const user = useSelector(state => state.auth.user);
     const isLoggedIn = Boolean(user);
     const viewcartItems = useSelector((state) => state.carts.value)
+
     const cartList = viewcartItems.map((cartItem) => {
         const product = cartItem.product;
 
@@ -28,6 +29,11 @@ const ViewCart = () => {
             selectedVariant: cartItem.selectedVariant,
         }
     }).filter(Boolean)
+
+    const cartTotal = cartList.reduce(
+        (total, item) => total + Number(item.price) * item.quantity,
+        0
+    );
 
     useEffect(() => {
         if (!user) return;
@@ -134,6 +140,20 @@ const ViewCart = () => {
                         </article>
                     )
                 })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-blue-100 p-4">
+                <p className="font-bold">
+                    Subtotal: ₹{cartTotal.toLocaleString("en-IN")}
+                </p>
+
+                <Link
+                    to="/checkout"
+                    state={{ source: "cart" }}
+                    className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
+                >
+                    Proceed to Checkout
+                </Link>
             </div>
         </>
     )

@@ -95,38 +95,31 @@ const ProductDetailsContent = ({ product }) => {
     const specifications = Object.entries(product.specifications || {})
 
     const onBuyNow = () => {
-        if (!isLoggedIn) {
-            navigate('/login')
-            return
-        }
-
-        const orderdetails = {
-            id: `ORD-${uuidv4()}`,
-            customerId: user?.id ?? null,
-            products: [
-                {
-                    "productId": product.id,
-                    "quantity": quantity,
-                    "price": product.price
-                }
-            ],
-            totalAmount: 4998,
-            paymentMethod: "COD",
-            paymentStatus: "Pending",
-            deliveryStatus: "Shipped",
-            orderDate: Date.now(),
-            shippingAddress: {
-                street: "Kochi City",
-                city: "Kochi",
-                stat: "Kerala",
-                postalCode: "682001",
-                country: "India"
-            }
-        }
-
-        dispatch(addToOrders(orderdetails))
-        navigate('/vieworders')
+    if (!isLoggedIn) {
+        navigate("/login");
+        return;
     }
+
+    const productId = product._id || product.id;
+
+    navigate("/checkout", {
+        state: {
+            source: "buyNow",
+            items: [{
+                productId,
+                product: {
+                    _id: productId,
+                    name: product.name,
+                    image: product.image,
+                    price: product.price
+                },
+                quantity,
+                selectedColor,
+                selectedVariant
+            }]
+        }
+    });
+};
 
     return (
         <div className="pb-10">

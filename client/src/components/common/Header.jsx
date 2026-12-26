@@ -94,6 +94,10 @@ const Header = () => {
                                                 <Link to="/manage-profile" className="w-full p-2 flex items-center gap-2.5 rounded-md cursor-pointer transition-colors hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Manage Profile</Link>
                                             </li>
                                             <li>
+                                                <Link to="/vieworders" className="w-full p-2 flex items-center gap-2.5 rounded-md cursor-pointer transition-colors hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">View Orders </Link>
+                                            </li>
+                                            
+                                            <li>
                                                 <button type="button" onClick={handleLogout} className="w-full p-2 flex items-center gap-2.5 rounded-md cursor-pointer transition-colors hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                                                     Logout
                                                 </button>

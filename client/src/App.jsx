@@ -25,6 +25,7 @@ import Wishlist from './components/wishlist/Wishlist'
 import ViewCart from './components/cart/ViewCart'
 import ViewOrder from './components/order/ViewOrder'
 import UserDashboard from './components/user/UserDashboard'
+import Checkout from './components/order/Checkout'
 
 const router = createBrowserRouter([
   {
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
           { path: "/wishlist", Component: Wishlist },
           { path: "/cart", Component: ViewCart },
           { path: "/vieworders", Component: ViewOrder },
+          { path: "/checkout", Component: Checkout },
         ],
       },
     ],
