@@ -1,14 +1,57 @@
 const mongoose = require("mongoose");
 
-const addressSchema = new mongoose.Schema(
-    {
-        street: { type: String, trim: true, maxlength: 160 },
-        city: { type: String, trim: true, maxlength: 80 },
-        state: { type: String, trim: true, maxlength: 80 },
-        postalCode: { type: String, trim: true, maxlength: 20 },
-        country: { type: String, trim: true, maxlength: 80 },
-    }, { _id: false },
-);
+
+const savedAddressSchema = new mongoose.Schema({
+    label: {
+        type: String,
+        enum: ["Home", "Work", "Other"],
+        default: "Home"
+    },
+    fullName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    phone: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    street: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 160
+    },
+    city: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 80
+    },
+    state: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 80
+    },
+    postalCode: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 20
+    },
+    country: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 80
+    },
+    isDefault: {
+        type: Boolean,
+        default: false
+    }
+});
 
 const userSchema = new mongoose.Schema(
     {
@@ -24,7 +67,7 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: true,
             unique: true,
-        }, 
+        },
         phone: {
             type: String,
             required: true,
@@ -40,11 +83,23 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: true,
         },
-        address: {
-            type: addressSchema,
-            default: () => ({})
+        gender: {
+            type: String,
+            enum: ["male", "female", "other"],
+            default: "male"
         },
-    },{ timestamps: true },
+        dateOfBirth: {
+            type: Date
+        },
+        photo: {
+            type: String,
+            default: ""
+        },
+        addresses: {
+            type: [savedAddressSchema],
+            default: []
+        },
+    }, { timestamps: true },
 );
 
 module.exports = mongoose.model("users", userSchema);

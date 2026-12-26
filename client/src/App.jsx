@@ -24,6 +24,7 @@ import AddCategory from './components/admin/AddCategory'
 import Wishlist from './components/wishlist/Wishlist'
 import ViewCart from './components/cart/ViewCart'
 import ViewOrder from './components/order/ViewOrder'
+import UserDashboard from './components/user/UserDashboard'
 
 const router = createBrowserRouter([
   {
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
+          { path: "/manage-profile", Component: UserDashboard },
           { path: "/wishlist", Component: Wishlist },
           { path: "/cart", Component: ViewCart },
           { path: "/vieworders", Component: ViewOrder },

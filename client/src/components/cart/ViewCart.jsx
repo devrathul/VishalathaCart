@@ -1,5 +1,4 @@
 import { useSelector, useDispatch } from "react-redux"
-import { removeAllFromCart } from '../../features/cart/cartSlice'
 import { Link } from 'react-router'
 import { MdOutlineRemoveShoppingCart } from "react-icons/md";
 import { useEffect, useState } from "react";

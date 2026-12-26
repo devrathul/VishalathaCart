@@ -51,3 +51,21 @@ export const getCurrentUser = async () => {
         };
     }
 };
+
+export const getUserProfile = async () => {
+    try {
+        const response = await axiosInstance.get("/api/user/profile");
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const updateUserProfile = async (formData) => {
+    try {
+        const response = await axiosInstance.put("/api/user/profile", formData);
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
