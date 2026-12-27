@@ -39,6 +39,9 @@ export const categoriesSlice = createSlice({
         error: null
     },
     reducers: {
+        setCategories: (state, action) => {
+            state.value = action.payload
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -84,5 +87,7 @@ export const categoriesSlice = createSlice({
             })
     }
 })
+
+export const { setCategories } = categoriesSlice.actions
 
 export default categoriesSlice.reducer

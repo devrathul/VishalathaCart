@@ -2,13 +2,19 @@ import { Link, useNavigate } from "react-router"
 import { useDispatch, useSelector } from "react-redux"
 import { FaHeart } from "react-icons/fa6"
 import { removeFromWishList, toggleWishlist } from "../../features/wishlist/wishlistSlice"
-import { addToCart } from "../../features/cart/cartSlice"
+import { addCartItem } from "../../services/cartServices";
+import { setCart } from "../../features/cart/cartSlice"
+import { useState } from 'react'
 import Rating from "../common/Rating"
-import { v4 as uuidv4 } from 'uuid';
 
 const ProductCard = ({ products, showRemoveAction = false }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
+    const [isAdding, setIsAdding] = useState(false);
+    const [cartActionError, setCartActionError] = useState("");
+    console.log(isAdding)
+    console.log(cartActionError)
+
     const wishlistIds = useSelector(state => state.wishlists.value)
     const user = useSelector(state => state.auth.user)
 
@@ -24,22 +30,30 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
         }
     }
 
-    const handleAddToCart = () => {
+
+    const handleAddToCart = async (productId) => {
         if (!isLoggedIn) {
             navigate('/login')
             return
         }
 
-        const addToCartVal = {
-            cartItems: {
-                cartID: uuidv4(),
-                customerID: user?.id ?? null,
-                productID: products.id,
-                quantity: 1,
-            }
-        }
+        setCartActionError("");
+        setIsAdding(true);
 
-        dispatch(addToCart(addToCartVal))
+        try {
+            const cart = await addCartItem({
+                product: productId,
+                quantity: 1,
+                selectedColor: "",
+                selectedVariant: ""
+            });
+
+            dispatch(setCart(cart.items ?? []))
+        } catch (error) {
+            setCartActionError(error.message || "Unable to add this product to your cart");
+        } finally {
+            setIsAdding(false);
+        }
     }
 
     return (
@@ -90,7 +104,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                 <button
                     className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg cursor-pointer bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white transition hover:from-blue-700 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={products.stock <= 0}
-                    onClick={handleAddToCart}
+                    onClick={() => handleAddToCart(products._id)}
                     type="button"
                 >
                     <span className="text-xl">🛒</span>

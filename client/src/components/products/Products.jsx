@@ -1,14 +1,17 @@
 import ProductCard from './ProductCard'
 import ProductFilters from './ProductFilters'
-import { useSelector } from 'react-redux'
-import {useState} from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { useState, useEffect } from 'react'
 import { LiaSearchSolid } from "react-icons/lia";
+import { getAllProducts } from '../../services/commonServices';
+import { setProducts } from '../../features/products/productsSlice';
 
 
 const Products = () => {
-
-    const [searchItem,setSearchItem] = useState('')
+    const dispatch = useDispatch()
+    const [searchItem, setSearchItem] = useState('')
     const [sortOption, setSortOption] = useState('0')
+    const [loadError, setLoadError] = useState('')
     const productList = useSelector(state => state.productList.value)
     const selectedCategories = useSelector(state => state.productList.selectedCategories)
     const selectedPriceRange = useSelector(state => state.productList.selectedPriceRange)
@@ -67,7 +70,7 @@ const Products = () => {
                     || ratingB - ratingA
         }
     })
-    
+
     const onSearch = (event) => {
         setSearchItem(event.target.value)
     }
@@ -75,6 +78,31 @@ const Products = () => {
     const onSortChange = (event) => {
         setSortOption(event.target.value)
     }
+
+    useEffect(() => {
+        let isMounted = true
+
+        const loadProducts = async () => {
+            try {
+                const products = await getAllProducts()
+                if (!Array.isArray(products)) {
+                    throw new Error('The products response was not a list.')
+                }
+                if (isMounted) {
+                    dispatch(setProducts(products))
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setLoadError(error?.message ?? 'Unable to load products.')
+                }
+            }
+        }
+
+        loadProducts()
+        return () => {
+            isMounted = false
+        }
+    }, [dispatch]);
 
     return (
         <>
@@ -118,7 +146,7 @@ const Products = () => {
                     </div>
                     {sortedProducts.length === 0 && (
                         <p className="py-12 text-center text-sm text-slate-500">
-                            No products found. Try changing your search or filters.
+                            {loadError}
                         </p>
                     )}
                 </section>

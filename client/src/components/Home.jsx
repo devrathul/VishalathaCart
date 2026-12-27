@@ -5,8 +5,9 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import SliderModule from "react-slick";
 import ProductCard from './products/ProductCard'
-import { getAllProducts } from '../services/commonServices';
+import { getAllProducts, getCategories } from '../services/commonServices';
 import { setProducts } from '../features/products/productsSlice';
+import { setCategories } from '../features/categories/categoriesSlice'
 
 const Slider = SliderModule.default
 
@@ -22,12 +23,14 @@ const Home = () => {
 
         const loadProducts = async () => {
             try {
+                const categories = await getCategories()
                 const products = await getAllProducts()
                 if (!Array.isArray(products)) {
                     throw new Error('The products response was not a list.')
                 }
                 if (isMounted) {
                     dispatch(setProducts(products))
+                    dispatch(setCategories(categories))
                 }
             } catch (error) {
                 if (isMounted) {
@@ -84,7 +87,7 @@ const Home = () => {
             <h2 className='font-bold mt-8 mb-4 text-lg'>Shop By Category</h2>
             <div className='home-category-slider mb-8 w-full min-w-0'>
                 <Slider {...settings}>
-                    {categoriesList.map((eachcategory) => (<CategoryCard category={eachcategory} key={eachcategory.id} />))}
+                    {categoriesList.map((eachcategory) => (<CategoryCard category={eachcategory} key={eachcategory._id} />))}
                 </Slider>
             </div>
             <h2 className='font-bold mt-8 mb-4 text-lg'>Shop By Product</h2>

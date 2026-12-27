@@ -2,11 +2,9 @@ import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleWishlist } from '../../features/wishlist/wishlistSlice'
-import { addToCart, setCart } from "../../features/cart/cartSlice"
-import { addToOrders } from '../../features/orders/orderSlice'
+import { setCart } from "../../features/cart/cartSlice"
 import { getProductById } from '../../services/commonServices';
 import { addCartItem } from "../../services/cartServices";
-import { v4 as uuidv4 } from 'uuid';
 
 
 import {
