@@ -104,35 +104,35 @@ const SignUp = () => {
                                 <div>
                                     <label htmlFor="firstname"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">First name</label>
-                                    <input type="text" id="firstname" name="firstname" placeholder="John" required
+                                    <input type="text" id="firstname" name="firstname" placeholder="Enter first name" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.firstname && (<p className="text-red-500 text-sm">{errors.firstname}</p>)}
                                 </div>
                                 <div>
                                     <label htmlFor="lastname"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Last Name</label>
-                                    <input type="text" id="lastname" name="lastname" placeholder="Doe" required
+                                    <input type="text" id="lastname" name="lastname" placeholder="Enter last name" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.lastname && (<p className="text-red-500 text-sm">{errors.lastname}</p>)}
                                 </div>
                                 <div>
                                     <label htmlFor="phone"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Phone</label>
-                                    <input type="text" id="phone" name="phone" placeholder="(123) 456-7890" required
+                                    <input type="text" id="phone" name="phone" placeholder="Enter phone number" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.phone && (<p className="text-red-500 text-sm">{errors.phone}</p>)}
                                 </div>
                                 <div>
                                     <label htmlFor="email"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Email</label>
-                                    <input type="email" id="email" name="email" placeholder="john@readymadeui.com" required
+                                    <input type="email" id="email" name="email" placeholder="Enter email address" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.email && (<p className="text-red-500 text-sm">{errors.email}</p>)}
                                 </div>
                                 <div>
                                     <label htmlFor="password"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Password</label>
-                                    <input type="password" id="password" name="password" placeholder="••••••••" required
+                                    <input type="password" id="password" name="password" placeholder="Enter password" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.password && (<p className="text-red-500 text-sm">{errors.password}</p>)}
                                 </div>
@@ -140,7 +140,7 @@ const SignUp = () => {
                                     <label htmlFor="confirmpassword"
                                         className="mb-2 text-slate-900 font-medium text-sm inline-block">Confirm
                                         password</label>
-                                    <input type="password" id="confirmpassword" name="confirmpassword" placeholder="••••••••" required
+                                    <input type="password" id="confirmpassword" name="confirmpassword" placeholder="Enter confirm password" required
                                         className="px-3 py-2.5 text-sm text-slate-900 rounded-md bg-white w-full outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600" />
                                     {errors.confirmpassword && (<p className="text-red-500 text-sm">{errors.confirmpassword}</p>)}
                                 </div>

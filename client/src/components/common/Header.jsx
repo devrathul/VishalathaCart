@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router'
-import { AiOutlineClose, AiOutlineMenu } from 'react-icons/ai';
+import { AiOutlineClose, AiOutlineMenu, AiFillHome, AiOutlineLogout } from 'react-icons/ai';
 import { FaCartShopping, FaHeart, FaRegCircleUser } from "react-icons/fa6";
+import { FaShopify } from "react-icons/fa";
+import { FcAbout } from "react-icons/fc";
+import { GrContactInfo } from "react-icons/gr";
 import logo from '/images/logo.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearUser } from '../../features/auth/authSlice'
@@ -19,7 +22,7 @@ const Header = () => {
     };
 
     const user = useSelector(state => state.auth.user)
-    const wishlistCount = useSelector(state => state.wishlists.value.length)
+    const wishlistCount = useSelector(state => state.wishlists?.value?.length ?? 0);
 
     const isLoggedIn = Boolean(user)
 
@@ -57,7 +60,6 @@ const Header = () => {
             setIsProfileOpen(false);
             navigate("/", { replace: true });
         } catch (error) {
-            console.log(error.message)
             setLogoutError(error.message || "Unable to log out. Please try again.");
         }
     }
@@ -82,7 +84,13 @@ const Header = () => {
                                             aria-controls="dropdown-menu"
                                             className="flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                         >
-                                            <img src="https://readymadeui.com/team-1.webp" alt="profile-pic" className="size-9 border border-slate-300 rounded-full" />
+                                            {user.photo ? (
+                                                <img src={user.photo} alt="profile-pic" className="size-9 border border-slate-300 rounded-full" />
+                                            ) : (
+                                                <p className="size-9 border border-slate-300 rounded-full flex items-center justify-center">
+                                                    {user.firstname.charAt(0)}{user.lastname.charAt(0)}
+                                                </p>
+                                            )}
                                             <span className="ml-2 text-sm text-left"><span className="text-xs">Hello,</span> <br />{user.firstname} {user.lastname}</span>
                                         </button>
 
@@ -96,7 +104,7 @@ const Header = () => {
                                             <li>
                                                 <Link to="/vieworders" className="w-full p-2 flex items-center gap-2.5 rounded-md cursor-pointer transition-colors hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">View Orders </Link>
                                             </li>
-                                            
+
                                             <li>
                                                 <button type="button" onClick={handleLogout} className="w-full p-2 flex items-center gap-2.5 rounded-md cursor-pointer transition-colors hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                                                     Logout
@@ -137,9 +145,16 @@ const Header = () => {
                         </ul>
                     </div>
                     {/* Mobile Navigation Icon */}
-                    <div onClick={handleNav} className='block md:hidden'>
-                        {nav ? <AiOutlineClose size={20} /> : <AiOutlineMenu size={20} />}
-                    </div>
+                    <button
+                        type="button"
+                        onClick={handleNav}
+                        aria-expanded={nav}
+                        aria-controls="mobile-navigation"
+                        aria-label={nav ? "Close navigation menu" : "Open navigation menu"}
+                        className="md:hidden p-2 rounded-full text-[#031d44] hover:bg-slate-100"
+                    >
+                        <AiOutlineMenu size={20} />
+                    </button>
                 </div>
                 <div className='flex justify-between items-center px-4 font-semibold'>
                     {/* Desktop Navigation */}
@@ -159,35 +174,187 @@ const Header = () => {
                     </ul>
 
                     {/* Mobile Navigation Menu */}
-                    <ul
-                        className={
-                            nav
-                                ? 'fixed z-10 md:hidden left-0 top-0 w-[60%] h-full border-r border-r-gray-200 shadow-2xl bg-white text-[#031d44] ease-in-out duration-500 font-medium'
-                                : 'ease-in-out w-[60%] duration-500 fixed top-0 bottom-0 left-[-100%]'
-                        }
+                    {/* Mobile Navigation Overlay */}
+                    {nav && (
+                        <button
+                            type="button"
+                            aria-label="Close navigation menu"
+                            onClick={() => setNav(false)}
+                            className="fixed inset-0 z-40 bg-slate-900/30 md:hidden"
+                        />
+                    )}
+
+                    <aside
+                        id="mobile-navigation"
+                        aria-label="Mobile navigation"
+                        className={`fixed z-50 md:hidden left-0 top-0 h-full w-[82%] max-w-[330px] bg-white shadow-2xl transition-transform duration-300 ${nav ? "translate-x-0" : "-translate-x-full"
+                            }`}
                     >
-                        <li className='p-4 border-b-gray-400 duration-300  hover:text-[#0162fc] cursor-pointer'>
-                            <Link to="/"> Home </Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link to="/products"> Shop </Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link className='flex items-center gap-3' to="/wishlist"><FaHeart size={20} /><span>Wishlist ({wishlistCount})</span></Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link to="/about"> About </Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link to="/contact"> Contact Us </Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link className='flex gap-4' to="/login"><FaRegCircleUser size={25} /><span>Login</span></Link>
-                        </li>
-                        <li className='p-4 border-b-gray-400 duration-300 hover:text-[#0162fc] cursor-pointer'>
-                            <Link className=' flex gap-4' to="/cart"><FaCartShopping size={25} /><span>Cart</span></Link>
-                        </li>
-                    </ul>
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                            {isLoggedIn ? (
+                                <div className="flex items-center gap-3">
+                                    {user.photo ? (
+                                        <img
+                                            src={user.photo}
+                                            alt={`${user.firstname || "User"} profile`}
+                                            className="size-11 rounded-full border border-slate-300 object-cover"
+                                        />
+                                    ) : (
+                                        <p className="size-11 border border-slate-300 rounded-full flex items-center justify-center">
+                                            {user.firstname.charAt(0)}{user.lastname.charAt(0)}
+                                        </p>
+                                    )}
+                                    <div className="leading-tight">
+                                        <p className="text-sm font-semibold text-slate-800">
+                                            {user.firstname} {user.lastname}
+                                        </p>
+
+                                        {user.email && (
+                                            <p className="mt-1 text-xs text-slate-500">
+                                                {user.email}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <Link
+                                    to="/login"
+                                    onClick={() => setNav(false)}
+                                    className="flex items-center gap-3 text-[#075bd6]"
+                                >
+                                    <FaRegCircleUser size={26} />
+                                    <span className="font-semibold">Login</span>
+                                </Link>
+                            )}
+
+                            <button
+                                type="button"
+                                onClick={() => setNav(false)}
+                                aria-label="Close navigation menu"
+                                className="p-2 rounded-full hover:bg-slate-100"
+                            >
+                                <AiOutlineClose size={20} />
+                            </button>
+                        </div>
+
+                        <nav className="px-4 py-5">
+                            <ul className="space-y-1 text-sm font-medium text-slate-700">
+                                <li>
+                                    <Link
+                                        to="/"
+                                        onClick={() => setNav(false)}
+                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                    >
+                                        <AiFillHome size={21} className="text-blue-600" /> <span>Home</span>
+                                    </Link>
+                                </li>
+
+                                <li>
+                                    <Link
+                                        to="/products"
+                                        onClick={() => setNav(false)}
+                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                    >
+                                        <FaShopify size={21} className="text-blue-600" /> <span>Shop</span>
+                                    </Link>
+                                </li>
+
+                                {isLoggedIn && (
+                                    <>
+                                        <li>
+                                            <Link
+                                                to="/vieworders"
+                                                onClick={() => setNav(false)}
+                                                className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                            >
+                                                <FaCartShopping size={20} className="text-blue-600" />
+                                                <span>My Orders</span>
+                                            </Link>
+                                        </li>
+
+                                        <li>
+                                            <Link
+                                                to="/wishlist"
+                                                onClick={() => setNav(false)}
+                                                className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                            >
+                                                <FaHeart size={20} className="text-blue-600" />
+                                                <span>My Wishlist</span>
+
+                                                {wishlistCount > 0 && (
+                                                    <span className="ml-auto rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
+                                                        {wishlistCount}
+                                                    </span>
+                                                )}
+                                            </Link>
+                                        </li>
+
+                                        <li>
+                                            <Link
+                                                to="/cart"
+                                                onClick={() => setNav(false)}
+                                                className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                            >
+                                                <FaCartShopping size={20} className="text-blue-600" />
+                                                <span>My Cart</span>
+                                            </Link>
+                                        </li>
+                                    </>
+                                )}
+
+                                <li>
+                                    <Link
+                                        to="/about"
+                                        onClick={() => setNav(false)}
+                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                    >
+                                        <FcAbout size={21} className="text-blue-600" /> <span>About</span>
+                                    </Link>
+                                </li>
+
+                                <li>
+                                    <Link
+                                        to="/contact"
+                                        onClick={() => setNav(false)}
+                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                    >
+                                        <GrContactInfo size={21} className="text-blue-600" /> <span>Contact Us</span>
+                                    </Link>
+                                </li>
+
+                                {isLoggedIn && (
+                                    <>
+                                        <li>
+                                            <Link
+                                                to="/manage-profile"
+                                                onClick={() => setNav(false)}
+                                                className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                            >
+                                                <FaRegCircleUser size={21} className="text-blue-600" />
+                                                <span>My Dashboard</span>
+                                            </Link>
+                                        </li>
+                                        <li className="pt-2 mt-3 border-t border-slate-100">
+                                            {logoutError && (
+                                                <p role="alert" className="px-3 py-2 text-sm text-red-600">
+                                                    {logoutError}
+                                                </p>
+                                            )}
+
+                                            <button
+                                                type="button"
+                                                onClick={handleLogout}
+                                                className="flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left text-red-600 hover:bg-red-50"
+                                            >
+                                                <AiOutlineLogout size={21} className="text-red-600" />
+                                                <span>Logout</span>
+                                            </button>
+                                        </li>
+                                    </>
+                                )}
+                            </ul>
+                        </nav>
+                    </aside>
                 </div>
             </div>
         </div >

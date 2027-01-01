@@ -11,12 +11,26 @@ import { setCategories } from '../features/categories/categoriesSlice'
 
 const Slider = SliderModule.default
 
+const getCategorySlidesToShow = () => {
+    const width = window.innerWidth;
+
+    if (width < 350) return 1;
+    if (width < 564) return 2;
+    if (width < 768) return 3;
+    if (width < 1024) return 4;
+    if (width < 1350) return 5;
+    if (width < 1550) return 6;
+    return 7;
+};
+
 const Home = () => {
 
     const categoriesList = useSelector(state => state.categories.value)
     const productList = useSelector(state => state.productList.value)
     const [loadError, setLoadError] = useState('')
+    const [slidesToShow, setSlidesToShow] = useState(getCategorySlidesToShow);
     const dispatch = useDispatch();
+
 
     useEffect(() => {
         let isMounted = true
@@ -45,6 +59,15 @@ const Home = () => {
         }
     }, [dispatch]);
 
+    useEffect(() => {
+        const handleResize = () => {
+            setSlidesToShow(getCategorySlidesToShow());
+        };
+
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
     const settings = {
         dots: true,
         infinite: true,
@@ -53,32 +76,8 @@ const Home = () => {
         autoplaySpeed: 3000,
         pauseOnHover: true,
         pauseOnFocus: true,
-        slidesToShow: 6,
-        slidesToScroll: 1,
-        responsive: [
-            {
-                breakpoint: 1350,
-                settings: {
-                    slidesToShow: 4
-                }
-            },
-            {
-                breakpoint: 1024,
-                settings: {
-                    slidesToShow: 2
-                }
-            }, {
-                breakpoint: 768,
-                settings: {
-                    slidesToShow: 2
-                }
-            }, {
-                breakpoint: 564,
-                settings: {
-                    slidesToShow: 1
-                }
-            }
-        ]
+        slidesToShow,
+        slidesToScroll: 1
     };
 
     return (
@@ -91,7 +90,7 @@ const Home = () => {
                 </Slider>
             </div>
             <h2 className='font-bold mt-8 mb-4 text-lg'>Shop By Product</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3">
                 {productList.map(eachProduct => {
                     if (eachProduct.isFeatured === true) {
                         return (<ProductCard products={eachProduct} key={eachProduct._id} />)

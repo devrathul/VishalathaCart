@@ -179,7 +179,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                 </Link>
             </div>
 
-            <section className="rounded-xl border border-blue-100 bg-white p-5 sm:p-7">
+            <section className="rounded-md border border-blue-100 bg-white p-5 sm:p-7">
                 <div className="mb-6 border-b border-blue-100 pb-4">
                     <h2 className="text-lg font-semibold">Category Information</h2>
                     <p className="mt-1 text-sm text-slate-500">Enter the category details below.</p>
@@ -189,7 +189,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                     {feedback && (
                         <p
                             role={feedback.type === 'error' ? 'alert' : 'status'}
-                            className={`rounded-lg p-3 text-sm ${feedback.type === 'success'
+                            className={`rounded-md p-3 text-sm ${feedback.type === 'success'
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : 'bg-red-50 text-red-700'}`}
                         >
@@ -211,7 +211,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                                 onChange={handleInputChange}
                                 maxLength={100}
                                 required
-                                className="w-full rounded-lg border border-blue-100 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-md border border-blue-100 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
 
@@ -225,7 +225,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                                 onChange={handleInputChange}
                                 value={formData.status}
                                 required
-                                className="w-full rounded-lg border border-blue-100 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-md border border-blue-100 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             >
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
@@ -240,7 +240,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
 
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                             {selectedImage && (
-                                <div className="relative h-44 w-44 shrink-0 overflow-hidden rounded-xl border border-blue-100 bg-blue-50">
+                                <div className="relative h-44 w-44 shrink-0 overflow-hidden rounded-md border border-blue-100 bg-blue-50">
                                     <img
                                         src={selectedImage}
                                         alt="Category preview"
@@ -259,7 +259,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
 
                             <label
                                 htmlFor="categoryImage"
-                                className="flex min-h-44 w-44 flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-blue-300 px-5 py-8 text-center transition hover:bg-blue-50"
+                                className="flex min-h-44 w-44 flex-1 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-blue-300 px-5 py-8 text-center transition hover:bg-blue-50"
                             >
                                 <RiImageUploadLine size={25} />
                                 <span className="text-sm font-medium text-blue-600">
@@ -305,7 +305,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                             onChange={handleDescriptionChange}
                             placeholder="Describe the products included in this category..."
                             required
-                            className="w-full resize-y rounded-lg border border-blue-100 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full resize-y rounded-md border border-blue-100 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         />
                     </div>
 
@@ -314,7 +314,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                             type="button"
                             onClick={handleReset}
                             disabled={isSubmitting}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-blue-200 px-6 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex cursor-pointer items-center gap-2 rounded-md border border-blue-200 px-6 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <RiResetLeftLine size={20} />
                             Reset
@@ -323,7 +323,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex cursor-pointer items-center gap-2 rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <MdOutlineSaveAlt size={20} />
                             {isSubmitting

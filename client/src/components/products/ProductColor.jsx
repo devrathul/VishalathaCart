@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleColor } from '../../features/products/productsSlice'
 
@@ -20,6 +21,7 @@ const colorSwatches = {
 }
 
 const ProductColor = () => {
+    const [showAll, setShowAll] = useState(false)
     const products = useSelector(state => state.productList.value)
     const selectedColors = useSelector(state => state.productList.selectedColors)
 
@@ -32,11 +34,13 @@ const ProductColor = () => {
     }, new Map())
     const colors = [...colorCounts.keys()].sort((first, second) => first.localeCompare(second))
 
+    const visibleColors = showAll ? colors : colors.slice(0, 5)
+
     return (
         <div className="py-4">
             <div className="mb-3 flex items-center justify-between text-sm font-bold text-[#124477]">Color <span>⌃</span></div>
             <div className="space-y-2.5 text-xs text-[#164c85]">
-                {colors.map(color => (
+                {visibleColors.map(color => (
                     <label className="flex cursor-pointer items-center justify-between" key={color}>
                         <span className="flex items-center gap-2">
                             <input
@@ -55,6 +59,16 @@ const ProductColor = () => {
                         <span className="text-slate-400">({colorCounts.get(color)})</span>
                     </label>
                 ))}
+                {colors.length > 5 && (
+                    <button
+                        type="button"
+                        onClick={() => setShowAll(value => !value)}
+                        aria-expanded={showAll}
+                        className="mt-3 text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                    >
+                        {showAll ? 'Show less' : `Show more (${colors.length - 5})`}
+                    </button>
+                )}
             </div>
         </div>
     )

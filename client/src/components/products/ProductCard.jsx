@@ -57,7 +57,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
     }
 
     return (
-        <div className="w-full rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
+        <div className="w-full rounded-md border border-blue-100 bg-white p-3 shadow-sm">
             <div className="relative flex flex-col items-center justify-center gap-3">
                 <div className="flex h-75 w-full flex-col items-center justify-center rounded-xl bg-gradient-to-b from-white to-slate-50">
                     <div className="flex w-full justify-between px-2">
@@ -86,7 +86,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                     </Link>
                 </div>
             </div>
-            <div className="px-2 pt-3">
+            <div className="px-2 py-3">
                 <div className="flex items-center gap-2">
                     <Rating rating={products.rating} />
                     <span className="text-sm text-slate-500">
@@ -102,7 +102,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                     </span>
                 </div>
                 <button
-                    className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg cursor-pointer bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white transition hover:from-blue-700 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-full cursor-pointer bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white transition hover:from-blue-700 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={products.stock <= 0}
                     onClick={() => handleAddToCart(products._id)}
                     type="button"
@@ -112,7 +112,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                 </button>
                 {showRemoveAction && (
                     <button
-                        className="mt-2 w-full rounded-lg border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 cusror-pointer"
+                        className="mt-2 w-full rounded-md border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 cusror-pointer"
                         onClick={() => dispatch(removeFromWishList(products._id))}
                         type="button"
                     >

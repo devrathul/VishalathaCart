@@ -12,6 +12,7 @@ const Products = () => {
     const [searchItem, setSearchItem] = useState('')
     const [sortOption, setSortOption] = useState('0')
     const [loadError, setLoadError] = useState('')
+    const [filtersOpen, setFiltersOpen] = useState(false)
     const productList = useSelector(state => state.productList.value)
     const selectedCategories = useSelector(state => state.productList.selectedCategories)
     const selectedPriceRange = useSelector(state => state.productList.selectedPriceRange)
@@ -107,7 +108,15 @@ const Products = () => {
     return (
         <>
             <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
-                <button className="rounded-lg border border-[#b8d9f5] px-4 py-2 text-sm font-semibold text-[#0b4c8d]">☷ Filters</button>
+                <button
+                    type="button"
+                    onClick={() => setFiltersOpen(true)}
+                    aria-expanded={filtersOpen}
+                    aria-controls="mobile-product-filters"
+                    className="rounded-lg cursor-pointer border border-[#b8d9f5] px-4 py-2 text-sm font-semibold text-[#0b4c8d]"
+                >
+                    ☷ Filters
+                </button>
                 <select aria-label="Sort products" value={sortOption} onChange={onSortChange} className="rounded-lg border border-[#b8d9f5] bg-white px-3 py-2 text-sm font-semibold text-[#0b4c8d]">
                     <option value="0">Sort: Popular</option>
                     <option value="1">Rating: Low to High</option>
@@ -120,7 +129,7 @@ const Products = () => {
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[205px_1fr] xl:grid-cols-[225px_1fr] py-10">
 
-                <ProductFilters />
+                <ProductFilters mobileOpen={filtersOpen} onClose={() => setFiltersOpen(false)} />
 
                 <section className="min-w-0">
                     <div className="mb-6 hidden items-center gap-4 lg:flex">
@@ -141,8 +150,8 @@ const Products = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {sortedProducts.map((eachProduct) => <ProductCard products={eachProduct} key={eachProduct.id} />)}
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                        {sortedProducts.map((eachProduct) => <ProductCard products={eachProduct} key={eachProduct._id} />)}
                     </div>
                     {sortedProducts.length === 0 && (
                         <p className="py-12 text-center text-sm text-slate-500">

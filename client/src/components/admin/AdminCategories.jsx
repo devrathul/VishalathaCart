@@ -50,7 +50,7 @@ const AdminCategories = () => {
                     </p>
                 </div>
 
-                <Link to="/admin/category/add" className="flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700">
+                <Link to="/admin/category/add" className="flex h-10 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700">
                     <FiPlus className="h-5 w-5" />
                     Add Category
                 </Link>
@@ -63,7 +63,7 @@ const AdminCategories = () => {
                     <div className="relative min-w-45 flex-1">
                         <IoMdSearch className="absolute left-3 top-1/2 h-4.75 w-4.75 -translate-y-1/2" />
                         <input id="searchInput" type="text" placeholder="Search categories by name..." value={searchCategoryItem}
-                            onChange={onCategories} className="h-9.75 w-full rounded-lg border border-blue-100 bg-[#f9fcff] pl-9 pr-3 text-[13px] outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                            onChange={onCategories} className="h-9.75 w-full rounded-md border border-blue-100 bg-[#f9fcff] pl-9 pr-3 text-[13px] outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                     </div>
 
                     <select id="statusFilter" onChange={onCategoryStatus} className="h-9.75 min-w-41.25 rounded-lg border border-blue-100 bg-white px-3 text-[13px] outline-none focus:border-blue-400" value={categoryStatus}>
@@ -78,7 +78,7 @@ const AdminCategories = () => {
 
                         <thead>
                             <tr className="bg-[#f1f6fc] text-[#17477f]">
-                                <th className="rounded-l-lg px-4 py-4 font-semibold">
+                                <th className="rounded-l-md px-4 py-4 font-semibold">
                                     ID
                                 </th>
 
@@ -94,7 +94,7 @@ const AdminCategories = () => {
                                     Status
                                 </th>
 
-                                <th className="rounded-r-lg px-4 py-4 text-center
+                                <th className="rounded-r-md px-4 py-4 text-center
                                        font-semibold">
                                     Actions
                                 </th>
