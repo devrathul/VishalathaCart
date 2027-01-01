@@ -1,10 +1,12 @@
 const router = require("express").Router();
 const upload = require("../middlewares/multer");
 const productController = require("../controllers/productController");
+const aiSearchController = require("../controllers/aiSearchController");
 const authUser = require("../middlewares/authUser");
 const authorizeRole = require("../middlewares/authorizeRole");
 
 //Public routes
+router.post("/product/aisearch", aiSearchController.searchProductsWithAI);
 
 router.get("/product/getproducts", productController.getAllProducts);
 router.get("/product/getproducts/:id", productController.getProductById);

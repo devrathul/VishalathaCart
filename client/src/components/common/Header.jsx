@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router'
 import { AiOutlineClose, AiOutlineMenu, AiFillHome, AiOutlineLogout } from 'react-icons/ai';
 import { FaCartShopping, FaHeart, FaRegCircleUser } from "react-icons/fa6";
+import { RiSearchAiLine } from "react-icons/ri";
 import { FaShopify } from "react-icons/fa";
 import { FcAbout } from "react-icons/fc";
 import { GrContactInfo } from "react-icons/gr";
+import AiSearchModal from "./AiSearchModal";
 import logo from '/images/logo.png'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearUser } from '../../features/auth/authSlice'
@@ -16,6 +18,7 @@ const Header = () => {
     const navigate = useNavigate();
 
     const [logoutError, setLogoutError] = useState("");
+    const [isAiSearchOpen, setIsAiSearchOpen] = useState(false);
     console.log(logoutError)
     const handleNav = () => {
         setNav(!nav);
@@ -71,8 +74,17 @@ const Header = () => {
                     <div className='lg:w-1/5 flex-none'>
                         <Link to="/"><img src={logo} title="Vishalatha Cart | Shopping Assistant" alt="Vishalatha Cart | Shopping Assistant" /></Link>
                     </div>
-                    <div className='lg:w-1/5 flex-none'>
-                        <ul className='hidden md:flex gap-6 font-semibold justify-center items-center text-[#031d44]'>
+                    <div className='lg:w-2.4/5 flex-none'>
+                        <ul className='hidden md:flex gap-6 font-semibold justify-end items-center text-[#031d44] pr-6'>
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsAiSearchOpen(true)}
+                                    className="hidden md:inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-700 px-5 py-2 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+                                >
+                                    <span aria-hidden="true"><RiSearchAiLine size={22} /></span> Ask VC AI
+                                </button>
+                            </li>
                             <li>
                                 {isLoggedIn && (
                                     <div className="relative w-max flex flex-col justify-center items-center" ref={profileRef}>
@@ -258,6 +270,21 @@ const Header = () => {
                                         <FaShopify size={21} className="text-blue-600" /> <span>Shop</span>
                                     </Link>
                                 </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setNav(false);
+                                            setIsAiSearchOpen(true);
+                                        }}
+                                        className="flex w-full items-center gap-4 rounded-lg bg-blue-50 px-3 py-3 text-left font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                                    >
+                                        <span aria-hidden="true" className="text-xl">
+                                            <RiSearchAiLine size={21} className="text-blue-600" />
+                                        </span>
+                                        <span>Ask VC AI</span>
+                                    </button>
+                                </li>
 
                                 {isLoggedIn && (
                                     <>
@@ -357,6 +384,7 @@ const Header = () => {
                     </aside>
                 </div>
             </div>
+            {isAiSearchOpen && <AiSearchModal onClose={() => setIsAiSearchOpen(false)} />}
         </div >
     );
 }

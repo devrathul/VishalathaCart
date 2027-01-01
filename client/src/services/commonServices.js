@@ -35,3 +35,14 @@ export const getCategoryById = async (categoryId) => {
         throw error.response?.data ?? { message: error.message };
     }
 };
+
+export const searchProductsWithAI = async (query) => {
+    try {
+        const response = await axiosInstance.post("/api/product/aisearch", {
+            query
+        });
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
