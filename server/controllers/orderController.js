@@ -109,8 +109,7 @@ const createOrder = async (req, res) => {
                     image: product.image,
                     price: product.price,
                     quantity,
-                    selectedColor: item.selectedColor || "",
-                    selectedVariant: item.selectedVariant || ""
+                    selectedColor: item.selectedColor || ""
                 });
             }
 
@@ -226,8 +225,7 @@ const createRazorpayOrder = async (req, res) => {
                 image: product.image,
                 price: product.price,
                 quantity,
-                selectedColor: item.selectedColor || "",
-                selectedVariant: item.selectedVariant || ""
+                selectedColor: item.selectedColor || ""
             });
         }
 

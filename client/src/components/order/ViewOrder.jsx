@@ -110,7 +110,6 @@ const ViewOrder = () => {
                                         <span>
                                             {item.name} × {item.quantity}
                                             {item.selectedColor && ` — ${item.selectedColor}`}
-                                            {item.selectedVariant && ` — ${item.selectedVariant}`}
                                         </span>
                                         <span className="font-medium">
                                             {formatPrice(item.price * item.quantity)}

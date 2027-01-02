@@ -46,7 +46,7 @@ const ProductPriceRange = () => {
                                 key={range.label}
                                 type="button"
                                 onClick={() => dispatch(togglePrice({ min: range.min, max: range.max }))}
-                                className={`w-fit pl-1 text-left text-sm transition-colors duration-200 ${selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max
+                                className={`w-fit pl-1 text-left text-sm transition-colors cursor-pointer duration-200 ${selectedPriceRange?.min === range.min && selectedPriceRange?.max === range.max
                                     ? "font-semibold text-[#124477]"
                                     : "text-black hover:text-[#124477]"
                                     }`}

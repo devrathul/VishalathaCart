@@ -250,7 +250,7 @@ const CategoryForm = ({ categoryToEdit, categories }) => {
                                         type="button"
                                         aria-label="Remove category image"
                                         onClick={handleRemoveImage}
-                                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-lg text-white shadow transition hover:bg-red-600"
+                                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-lg text-white shadow transition hover:bg-red-600 cursor-pointer"
                                     >
                                         &times;
                                     </button>

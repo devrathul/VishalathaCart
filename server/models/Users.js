@@ -53,6 +53,18 @@ const savedAddressSchema = new mongoose.Schema({
     }
 });
 
+const wishlistSelectionSchema = new mongoose.Schema({
+    product: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+        required: true
+    },
+    selectedColor: {
+        type: String,
+        default: ""
+    }
+}, { _id: false });
+
 const userSchema = new mongoose.Schema(
     {
         firstname: {
@@ -109,6 +121,10 @@ const userSchema = new mongoose.Schema(
                 type: mongoose.Schema.Types.ObjectId,
                 ref: "Product"
             }],
+            default: []
+        },
+        wishlistSelections: {
+            type: [wishlistSelectionSchema],
             default: []
         },
     }, { timestamps: true },

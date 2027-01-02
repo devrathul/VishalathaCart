@@ -211,7 +211,7 @@ const AdminProduct = () => {
                                         <Link className="text-blue-600 hover:text-blue-900" to={`/admin/product/${product._id}`}>
                                             <FiEdit className="h-5 w-5" />
                                         </Link>
-                                        <button className="ml-2 text-red-600 hover:text-red-900" onClick={() => onDeleteProduct(product._id)}>
+                                        <button className="ml-2 text-red-600 hover:text-red-900 cursor-pointer" onClick={() => onDeleteProduct(product._id)}>
                                             <MdOutlineDelete className="h-5 w-5" />
                                         </button>
                                     </td>

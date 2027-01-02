@@ -36,7 +36,7 @@ const AdminHeader = () => {
                 <img className="h-auto w-full max-w-[180px]" src={footerlogo} title="Vishalatha Cart | Shopping Assistant" alt="Vishalatha Cart | Shopping Assistant" />
                 <button
                     type="button"
-                    className="ml-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#0b2648] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                    className="ml-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#0b2648] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
                     aria-label={menuOpen ? "Close admin menu" : "Open admin menu"}
                     aria-expanded={menuOpen}
                     aria-controls="admin-navigation"
@@ -49,7 +49,7 @@ const AdminHeader = () => {
             {menuOpen && (
                 <button
                     type="button"
-                    className="fixed inset-0 z-30 md:hidden"
+                    className="fixed inset-0 z-30 md:hidden cursor-pointer"
                     aria-label="Close admin menu"
                     onClick={() => setMenuOpen(false)}
                 />

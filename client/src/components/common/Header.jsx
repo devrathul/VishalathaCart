@@ -26,6 +26,7 @@ const Header = () => {
 
     const user = useSelector(state => state.auth.user)
     const wishlistCount = useSelector(state => state.wishlists?.value?.length ?? 0);
+    const cartCount = useSelector(state => state.carts?.value?.length ?? 0);
 
     const isLoggedIn = Boolean(user)
 
@@ -143,7 +144,6 @@ const Header = () => {
                             <li>
                                 <Link aria-label={`Wishlist, ${wishlistCount} items`} className='relative flex items-center gap-2 text-[#031d44]' to="/wishlist">
                                     <FaHeart color="#031d44" size={22} />
-                                    <span>Wishlist</span>
                                     {wishlistCount > 0 && (
                                         <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-xs text-white">
                                             {wishlistCount}
@@ -152,7 +152,14 @@ const Header = () => {
                                 </Link>
                             </li>
                             <li>
-                                <Link className='flex gap-4 text-[#031d44]' to="/cart"><FaCartShopping color="#031d44" size={25} /></Link>
+                                <Link aria-label={`Cart, ${cartCount} items`} className='relative flex items-center gap-2 text-[#031d44]' to="/cart">
+                                    <FaCartShopping color="#031d44" size={25} />
+                                    {cartCount > 0 && (
+                                        <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-xs text-white">
+                                            {cartCount}
+                                        </span>
+                                    )}
+                                </Link>
                             </li>
                         </ul>
                     </div>
@@ -163,7 +170,7 @@ const Header = () => {
                         aria-expanded={nav}
                         aria-controls="mobile-navigation"
                         aria-label={nav ? "Close navigation menu" : "Open navigation menu"}
-                        className="md:hidden p-2 rounded-full text-[#031d44] hover:bg-slate-100"
+                        className="md:hidden p-2 rounded-full text-[#031d44] hover:bg-slate-100 cursor-pointer"
                     >
                         <AiOutlineMenu size={20} />
                     </button>
@@ -192,7 +199,7 @@ const Header = () => {
                             type="button"
                             aria-label="Close navigation menu"
                             onClick={() => setNav(false)}
-                            className="fixed inset-0 z-40 bg-slate-900/30 md:hidden"
+                            className="fixed inset-0 z-40 bg-slate-900/30 md:hidden cursor-pointer"
                         />
                     )}
 
@@ -243,7 +250,7 @@ const Header = () => {
                                 type="button"
                                 onClick={() => setNav(false)}
                                 aria-label="Close navigation menu"
-                                className="p-2 rounded-full hover:bg-slate-100"
+                                className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
                             >
                                 <AiOutlineClose size={20} />
                             </button>
@@ -255,7 +262,7 @@ const Header = () => {
                                     <Link
                                         to="/"
                                         onClick={() => setNav(false)}
-                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100"
+                                        className="flex items-center gap-4 rounded-lg px-3 py-3 hover:bg-slate-100 cursor-pointer"
                                     >
                                         <AiFillHome size={21} className="text-blue-600" /> <span>Home</span>
                                     </Link>
@@ -371,7 +378,7 @@ const Header = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleLogout}
-                                                className="flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left text-red-600 hover:bg-red-50"
+                                                className="flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left text-red-600 hover:bg-red-50 cursor-pointer"
                                             >
                                                 <AiOutlineLogout size={21} className="text-red-600" />
                                                 <span>Logout</span>

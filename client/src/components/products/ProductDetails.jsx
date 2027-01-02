@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useParams, useNavigate } from 'react-router'
+import { Link, useLocation, useParams, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { setWishlist } from '../../features/wishlist/wishlistSlice'
 import { setCart } from "../../features/cart/cartSlice"
@@ -9,7 +9,6 @@ import { addWishlistProduct, removeWishlistProduct } from "../../services/userSe
 
 
 import {
-    FaCartShopping,
     FaChevronRight,
     FaCircleCheck,
     FaHeart,
@@ -18,6 +17,8 @@ import {
     FaStar,
     FaStore,
 } from 'react-icons/fa6'
+
+import { GiShoppingCart } from "react-icons/gi";
 
 const colorSwatches = {
     Silver: '#cbd5e1',
@@ -38,7 +39,7 @@ const formatPrice = (price) => new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 0,
 }).format(price)
 
-const ProductDetailsContent = ({ product }) => {
+const ProductDetailsContent = ({ product, initialSelectedColor }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const [isAdding, setIsAdding] = useState(false);
@@ -49,8 +50,11 @@ const ProductDetailsContent = ({ product }) => {
     const wishlistIds = useSelector(state => state.wishlists.value)
     const [activeTab, setActiveTab] = useState('Description')
     const [quantity, setQuantity] = useState(1)
-    const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || '')
-    const [selectedVariant, setSelectedVariant] = useState(product?.storage?.[0] || product?.sizes?.[0] || '')
+    const [selectedColor, setSelectedColor] = useState(
+        product?.colors?.includes(initialSelectedColor)
+            ? initialSelectedColor
+            : product?.colors?.[0] || ''
+    )
     //const [selectedImage, setSelectedImage] = useState(product?.image || '')
     const productId = String(product._id ?? product.id)
     const isWishlisted = wishlistIds.includes(productId)
@@ -68,7 +72,7 @@ const ProductDetailsContent = ({ product }) => {
         try {
             const response = isWishlisted
                 ? await removeWishlistProduct(productId)
-                : await addWishlistProduct(productId);
+                : await addWishlistProduct(productId, selectedColor);
             dispatch(setWishlist(response.wishlist));
         } catch (error) {
             setWishlistActionError(error.message || "Unable to update your wishlist.");
@@ -91,7 +95,6 @@ const ProductDetailsContent = ({ product }) => {
                 product: product._id,
                 quantity,
                 selectedColor,
-                selectedVariant
             });
 
             dispatch(setCart(cart.items ?? []))
@@ -103,9 +106,6 @@ const ProductDetailsContent = ({ product }) => {
     }
 
     //const availableImages = product.images?.length ? product.images : [product.image]
-    const variants = product.storage?.length ? product.storage : product.sizes || []
-    const variantLabel = product.storage?.length ? 'Storage' : 'Size'
-
 
     const specifications = Object.entries(product.specifications || {})
 
@@ -130,7 +130,6 @@ const ProductDetailsContent = ({ product }) => {
                 },
                 quantity,
                 selectedColor,
-                selectedVariant
             }]
         }
     });
@@ -151,7 +150,7 @@ const ProductDetailsContent = ({ product }) => {
                         <button
                             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                             aria-pressed={isWishlisted}
-                            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-xl text-[#123e70] disabled:cursor-wait disabled:opacity-60"
+                            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-xl text-[#123e70] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
                             disabled={isUpdatingWishlist}
                             onClick={handleWishlistClick}
                             type="button"
@@ -200,7 +199,7 @@ const ProductDetailsContent = ({ product }) => {
                                     <button
                                         aria-label={color}
                                         aria-pressed={selectedColor === color}
-                                        className={`h-9 w-9 rounded-full border-2 ${selectedColor === color ? 'border-blue-500 ring-2 ring-blue-100' : 'border-white shadow'}`}
+                                        className={`h-9 w-9 rounded-full border-2 cursor-pointer ${selectedColor === color ? 'border-blue-500 ring-2 ring-blue-100' : 'border-white shadow'}`}
                                         key={color}
                                         onClick={() => setSelectedColor(color)}
                                         style={{ backgroundColor: colorSwatches[color] || '#cbd5e1' }}
@@ -211,30 +210,11 @@ const ProductDetailsContent = ({ product }) => {
                         </fieldset>
                     )}
 
-                    {variants.length > 0 && (
-                        <fieldset className="mt-5">
-                            <legend className="text-sm font-bold text-[#0b315e]">{variantLabel}:</legend>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {variants.map(variant => (
-                                    <button
-                                        aria-pressed={selectedVariant === variant}
-                                        className={`rounded-lg border px-4 py-2 text-xs ${selectedVariant === variant ? 'border-blue-500 bg-blue-50 text-[#164a83]' : 'border-blue-100 text-[#365777]'}`}
-                                        key={variant}
-                                        onClick={() => setSelectedVariant(variant)}
-                                        type="button"
-                                    >
-                                        {variant}
-                                    </button>
-                                ))}
-                            </div>
-                        </fieldset>
-                    )}
-
                     <div className="mt-5 flex items-center gap-4">
                         <div className="flex h-10 items-center rounded-lg border border-blue-100">
-                            <button aria-label="Decrease quantity" className="grid h-9 w-9 place-items-center text-blue-600" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} type="button"><FaMinus className="text-xs" /></button>
+                            <button aria-label="Decrease quantity" className="grid cursor-pointer h-9 w-9 place-items-center text-blue-600" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} type="button"><FaMinus className="text-xs" /></button>
                             <span aria-live="polite" className="min-w-8 text-center text-sm font-semibold">{quantity}</span>
-                            <button aria-label="Increase quantity" className="grid h-9 w-9 place-items-center text-blue-600" disabled={quantity >= product.stock} onClick={() => setQuantity(value => Math.min(product.stock, value + 1))} type="button"><FaPlus className="text-xs" /></button>
+                            <button aria-label="Increase quantity" className="grid cursor-pointer h-9 w-9 place-items-center text-blue-600" disabled={quantity >= product.stock} onClick={() => setQuantity(value => Math.min(product.stock, value + 1))} type="button"><FaPlus className="text-xs" /></button>
                         </div>
                         <span className="text-xs text-slate-500">Quantity</span>
                     </div>
@@ -242,7 +222,7 @@ const ProductDetailsContent = ({ product }) => {
                     <div className="mt-4 grid gap-3 sm:grid-cols-3">
                         <button className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400" disabled={product.stock <= 0 || isAdding} type="button"
                             onClick={handleAddToCart}>
-                            <FaCartShopping /> Add to Cart
+                            <GiShoppingCart /> Add to Cart
                         </button>
                         <button
                             className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold transition disabled:cursor-wait disabled:opacity-60 ${isWishlisted ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-blue-500 text-blue-600 hover:bg-blue-50'}`}
@@ -252,7 +232,7 @@ const ProductDetailsContent = ({ product }) => {
                         >
                             <FaHeart /> {isWishlisted ? 'Added to Wishlist' : 'Add to Wishlist'}
                         </button>
-                        <button className="flex h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400 cursor-pointer" onClick={onBuyNow} type="button">
+                        <button className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400" onClick={onBuyNow} type="button">
                             Buy Now
                         </button>
                     </div>
@@ -269,7 +249,7 @@ const ProductDetailsContent = ({ product }) => {
                     {['Description', 'Specifications', 'Reviews'].map(tab => (
                         <button
                             aria-current={activeTab === tab ? 'page' : undefined}
-                            className={`relative shrink-0 py-3 text-sm ${activeTab === tab ? 'font-bold text-blue-600' : 'text-[#163d6c]'}`}
+                            className={`relative shrink-0 cursor-pointer py-3 text-sm ${activeTab === tab ? 'font-bold text-blue-600' : 'text-[#163d6c]'}`}
                             id={tab === 'Reviews' ? 'reviews' : undefined}
                             key={tab}
                             onClick={() => setActiveTab(tab)}
@@ -334,13 +314,17 @@ const ProductDetailsContent = ({ product }) => {
 
 const ProductDetails = () => {
     const { productId } = useParams()
+    const location = useLocation()
     const [loadError, setLoadError] = useState('')
-    const [productDetails, setProductDetail] = useState([])
+    const [productDetails, setProductDetail] = useState(null)
 
     useEffect(() => {
         let isMounted = true
 
         const product = async () => {
+            setProductDetail(null)
+            setLoadError('')
+
             try {
                 const product = await getProductById(productId)
                 if (isMounted) {
@@ -348,7 +332,7 @@ const ProductDetails = () => {
                 }
             } catch (error) {
                 if (isMounted) {
-                    setProductDetail([])
+                    setProductDetail(null)
                     setLoadError(error?.message ?? 'Unable to load products.')
                 }
             }
@@ -357,21 +341,32 @@ const ProductDetails = () => {
         return () => {
             isMounted = false
         }
-    }, []);
+    }, [productId]);
 
 
     if (!productDetails) {
         return (
             <section className="py-20 text-center">
-                <h1 className="text-2xl font-bold text-[#092f5d]">{loadError}</h1>
-                <Link className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-600" to="/products">
-                    <FaChevronRight className="rotate-180" /> Back to shop
-                </Link>
+                {loadError ? (
+                    <>
+                        <h1 className="text-2xl font-bold text-[#092f5d]">{loadError}</h1>
+                        <Link className="mt-4 inline-flex items-center gap-2 font-semibold text-blue-600" to="/products">
+                            <FaChevronRight className="rotate-180" /> Back to shop
+                        </Link>
+                    </>
+                ) : (
+                    <p role="status" className="text-slate-500">Loading product...</p>
+                )}
             </section>
         )
     }
 
-    return <ProductDetailsContent product={productDetails} />
+    return (
+        <ProductDetailsContent
+            product={productDetails}
+            initialSelectedColor={location.state?.selectedColor}
+        />
+    )
 }
 
 export default ProductDetails

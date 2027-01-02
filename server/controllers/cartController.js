@@ -17,7 +17,7 @@ const getCart = async (req, res) => {
 
 const addToCart = async (req, res) => {
     try {
-        const { product, quantity = 1, selectedColor, selectedVariant } = req.body;
+        const { product, quantity = 1, selectedColor } = req.body;
 
         if (!product) {
             return res.status(400).json({ message: "Product is required" });
@@ -37,6 +37,17 @@ const addToCart = async (req, res) => {
             return res.status(404).json({ message: "Product not found" });
         }
 
+        if (selectedColor !== undefined && selectedColor !== null && selectedColor !== "" &&
+            (typeof selectedColor !== "string" || !productExists.colors.includes(selectedColor))) {
+            return res.status(400).json({
+                message: "Selected color is not available for this product"
+            });
+        }
+
+        const resolvedColor = typeof selectedColor === "string" && selectedColor
+            ? selectedColor
+            : productExists.colors?.[0] || "";
+
         if (productExists.stock < parsedQuantity) {
             return res.status(400).json({
                 message: "Requested quantity is not available"
@@ -51,8 +62,7 @@ const addToCart = async (req, res) => {
 
         const existingItem = cart.items.find((item) =>
             item.product.toString() === product &&
-            item.selectedColor === selectedColor &&
-            item.selectedVariant === selectedVariant
+            item.selectedColor === resolvedColor
         );
 
         if (existingItem) {
@@ -69,8 +79,7 @@ const addToCart = async (req, res) => {
             cart.items.push({
                 product,
                 quantity: parsedQuantity,
-                selectedColor,
-                selectedVariant
+                selectedColor: resolvedColor
             });
         }
 

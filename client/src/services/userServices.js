@@ -79,9 +79,11 @@ export const getWishlist = async () => {
     }
 };
 
-export const addWishlistProduct = async (productId) => {
+export const addWishlistProduct = async (productId, selectedColor) => {
     try {
-        const response = await axiosInstance.post(`/api/wishlist/${productId}`);
+        const response = await axiosInstance.post(`/api/wishlist/${productId}`, {
+            selectedColor
+        });
         return response.data;
     } catch (error) {
         throw error.response?.data ?? { message: error.message };

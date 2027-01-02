@@ -519,14 +519,14 @@ const ProductForm = ({ productId, productToEdit }) => {
                                         placeholder="Color name"
                                         onChange={(event) => handleColorChange(index, event.target.value)}
                                     />
-                                    <button type="button" className="icon-btn" onClick={() => handleRemoveColor(index)} aria-label="Remove color">
+                                    <button type="button" className="icon-btn cursor-pointer" onClick={() => handleRemoveColor(index)} aria-label="Remove color">
                                         ×
                                     </button>
                                 </div>
                             ))}
                         </div>
 
-                        <button type="button" id="addColor" className="mt-3 w-full rounded-md border border-dashed border-[#bcdcff] py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" onClick={handleAddColor}>
+                        <button type="button" id="addColor" className="mt-3 w-full rounded-md border border-dashed border-[#bcdcff] py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer" onClick={handleAddColor}>
                             ⊕ &nbsp; Add Color
                         </button>
                     </section>
@@ -560,14 +560,14 @@ const ProductForm = ({ productId, productToEdit }) => {
                                         placeholder="Value"
                                         onChange={(event) => handleSpecificationChange(specification._id, 'value', event.target.value)}
                                     />
-                                    <button type="button" className="icon-btn" onClick={() => handleRemoveSpecification(specification._id)} aria-label="Remove specification">
+                                    <button type="button" className="icon-btn cursor-pointer" onClick={() => handleRemoveSpecification(specification._id)} aria-label="Remove specification">
                                         ×
                                     </button>
                                 </div>
                             ))}
                         </div>
 
-                        <button type="button" id="addSpecification" className="mt-3 w-full rounded-md border border-dashed border-[#bcdcff] py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" onClick={handleAddSpecification}>
+                        <button type="button" id="addSpecification" className="mt-3 w-full rounded-md border border-dashed border-[#bcdcff] py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer" onClick={handleAddSpecification}>
                             + &nbsp; Add Specification
                         </button>
                     </section>
@@ -594,11 +594,11 @@ const ProductForm = ({ productId, productToEdit }) => {
                 </div>
 
                 <div className="panel flex flex-wrap items-center justify-between gap-3 p-3">
-                    <button type="button" id="cancelButton" className="rounded-md border border-[#cfe3ff] px-5 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50" onClick={cancelForm}>
+                    <button type="button" id="cancelButton" className="rounded-md border border-[#cfe3ff] px-5 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer" onClick={cancelForm}>
                         Cancel
                     </button>
 
-                    <button type="submit" disabled={isSubmitting} className="rounded-md bg-[#087bff] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">
+                    <button type="submit" disabled={isSubmitting} className="rounded-md bg-[#087bff] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60 cursor-pointer">
                         <span className="mr-1 text-base">{productToEdit ? '✓' : '+'}</span>
                         {isSubmitting
                             ? (selectedFiles.length ? 'Uploading...' : 'Saving...')

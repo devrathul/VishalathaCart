@@ -16,10 +16,6 @@ const cartItemSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-    selectedVariant: {
-        type: String,
-        default: ''
-    },
 }, {
     timestamps: {
         createdAt: "addedAt",

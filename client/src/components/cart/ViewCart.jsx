@@ -26,7 +26,6 @@ const ViewCart = () => {
             cartID: cartItem._id,
             productID: product._id,
             selectedColor: cartItem.selectedColor,
-            selectedVariant: cartItem.selectedVariant,
         }
     }).filter(Boolean)
 
@@ -109,12 +108,26 @@ const ViewCart = () => {
                     return (
                         <article className="cart-item grid grid-cols-2 sm:grid-cols-[150px_minmax(0,1fr)_96px] gap-3 sm:gap-4 items-center py-5 border-b border-blue-100"
                             data-price="999" data-id="1" key={cartitem.cartID}>
-                            <img src={imageUrl}
-                                alt={cartitem.name}
-                                className="w-20 h-24 object-fit rounded-lg bg-gray-50" />
+                            <Link
+                                to={`/product/${cartitem.productID}`}
+                                state={cartitem.selectedColor ? { selectedColor: cartitem.selectedColor } : null}
+                                aria-label={`View ${cartitem.name} details`}
+                            >
+                                <img src={imageUrl}
+                                    alt={cartitem.name}
+                                    className="w-20 h-24 object-fit rounded-lg bg-gray-50" />
+                            </Link>
                             <div className="min-w-0">
                                 <p className="text-xs text-gray-400">{cartitem.subcategory}</p>
-                                <h3 className="text-sm font-medium mt-1">{cartitem.name}</h3>
+                                <h3 className="text-sm font-medium mt-1">
+                                    <Link
+                                        to={`/product/${cartitem.productID}`}
+                                        state={cartitem.selectedColor ? { selectedColor: cartitem.selectedColor } : null}
+                                        className="hover:text-blue-600 hover:underline"
+                                    >
+                                        {cartitem.name}
+                                    </Link>
+                                </h3>
 
                                 <div className="flex flex-wrap items-center gap-2 mt-2">
                                     <span className="text-lg font-bold">₹{cartitem.price}</span>

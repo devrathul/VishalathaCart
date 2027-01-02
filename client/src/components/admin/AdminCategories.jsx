@@ -132,7 +132,7 @@ const AdminCategories = () => {
                                             </Link>
 
                                             <button onClick={() => dispatch(deleteCategoryById(categor._id))} aria-label="Delete" className="text-red-500 transition
-                                               hover:text-red-700">
+                                               hover:text-red-700 cursor-pointer">
                                                 <MdOutlineDelete className="h-5 w-5" />
                                             </button>
                                         </div>

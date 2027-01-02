@@ -10,8 +10,7 @@ const orderItemSchema = new mongoose.Schema({
     image: { type: String, default: "" },
     price: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1 },
-    selectedColor: { type: String, default: "" },
-    selectedVariant: { type: String, default: "" }
+    selectedColor: { type: String, default: "" }
 });
 
 const shippingAddressSchema = new mongoose.Schema({

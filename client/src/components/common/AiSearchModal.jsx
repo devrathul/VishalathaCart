@@ -88,7 +88,7 @@ const AiSearchModal = ({ onClose }) => {
                         type="button"
                         aria-label="Close AI shopping assistant"
                         onClick={onClose}
-                        className="absolute right-4 top-4 z-10 rounded-full p-2 text-xl font-bold text-slate-700 transition hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                        className="absolute right-4 top-4 z-10 rounded-full p-2 text-xl font-bold text-slate-700 transition hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 cursor-pointer"
                     >
                         <AiOutlineClose size={20} />
                     </button>
@@ -120,7 +120,7 @@ const AiSearchModal = ({ onClose }) => {
                             <button
                                 type="submit"
                                 disabled={!query.trim() || isLoading}
-                                className="rounded-full bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:from-blue-700 hover:to-blue-800 disabled:cursor-not-allowed disabled:opacity-60 flex items-center gap-2 justify-center"
+                                className="cursor-pointer rounded-full bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:from-blue-700 hover:to-blue-800 disabled:cursor-not-allowed disabled:opacity-60 flex items-center gap-2 justify-center"
                             >
                                 <RiSearchAiLine /> {isLoading ? "Searching..." : " Search"}
                             </button>
@@ -133,7 +133,7 @@ const AiSearchModal = ({ onClose }) => {
                                     type="button"
                                     key={suggestion}
                                     onClick={() => handleSuggestionClick(suggestion)}
-                                    className="rounded-full border border-blue-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-white hover:text-blue-700"
+                                    className="cursor-pointer rounded-full border border-blue-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-white hover:text-blue-700"
                                 >
                                     {suggestion}
                                 </button>
@@ -162,7 +162,7 @@ const AiSearchModal = ({ onClose }) => {
                                         setProducts(null);
                                         setError("");
                                     }}
-                                    className="text-sm font-semibold text-blue-700 hover:text-blue-900"
+                                    className="text-sm font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
                                 >
                                     Back to suggestions
                                 </button>
@@ -211,7 +211,7 @@ const AiSearchModal = ({ onClose }) => {
                                                 type="button"
                                                 key={question}
                                                 onClick={() => handleSuggestionClick(question)}
-                                                className="flex w-full items-start gap-2 rounded-md px-1 py-1 text-left text-xs text-slate-700 transition hover:bg-blue-50 hover:text-blue-800 sm:text-sm"
+                                                className="flex w-full items-start gap-2 rounded-md px-1 py-1 text-left text-xs text-slate-700 transition hover:bg-blue-50 hover:text-blue-800 sm:text-sm cursor-pointer"
                                             >
                                                 <span aria-hidden="true">{["📱", "🎧", "👟", "💻"][index]}</span>
                                                 {question}
@@ -228,7 +228,7 @@ const AiSearchModal = ({ onClose }) => {
                                                 type="button"
                                                 key={need}
                                                 onClick={() => handleSuggestionClick(`Recommend products for ${need.toLowerCase()}`)}
-                                                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
+                                                className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
                                             >
                                                 {["💻", "🏠", "👗", "🏋️"][index]} {need}
                                             </button>
@@ -258,7 +258,7 @@ const AiSearchModal = ({ onClose }) => {
 
                             <div className="flex flex-col justify-between gap-3 rounded-xl bg-gradient-to-r from-blue-50 to-sky-50 px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center">
                                 <p><span className="font-semibold text-blue-700">💡 Tip:</span> Ask about specific features, budgets, or use cases like “durable blender under ₹5000”.</p>
-                                <button type="button" onClick={onClose} className="shrink-0 rounded-lg border border-blue-300 px-4 py-2 font-semibold text-blue-800 transition hover:bg-white">
+                                <button type="button" onClick={onClose} className="cursor-pointer shrink-0 rounded-lg border border-blue-300 px-4 py-2 font-semibold text-blue-800 transition hover:bg-white">
                                     Close
                                 </button>
                             </div>

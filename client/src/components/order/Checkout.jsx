@@ -101,7 +101,6 @@ const Checkout = () => {
                 productId: item.productId ?? item.product?._id,
                 quantity: item.quantity,
                 selectedColor: item.selectedColor,
-                selectedVariant: item.selectedVariant
             }));
         }
 
@@ -295,7 +294,7 @@ const Checkout = () => {
                         type="button"
                         onClick={handlePlaceOrder}
                         disabled={submitting || addresses.length === 0}
-                        className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-400"
+                        className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-400 cursor-pointer"
                     >
                         {submitting ? "Placing order..." : "Place Order"}
                     </button>

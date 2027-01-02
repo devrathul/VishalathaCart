@@ -318,7 +318,7 @@ export default function UserDashboard({ onSave } = {}) {
                                     type="button"
                                     onClick={() => fileRef.current?.click()}
                                     aria-label="Change profile photo"
-                                    className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-blue-900 text-white ring-2 ring-white hover:bg-blue-700 focus:outline-none focus:ring-blue-400"
+                                    className="absolute bottom-0 cursor-pointer right-0 flex h-8 w-8 items-center justify-center rounded-full bg-blue-900 text-white ring-2 ring-white hover:bg-blue-700 focus:outline-none focus:ring-blue-400"
                                 >
                                     <FiCamera className="h-4 w-4" />
                                 </button>
@@ -331,7 +331,7 @@ export default function UserDashboard({ onSave } = {}) {
                             <a
                                 href="#profile"
                                 aria-current="page"
-                                className="flex items-center gap-3 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
+                                className="flex cursor-pointer items-center gap-3 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
                             >
                                 <FiGrid className="h-4 w-4" aria-hidden="true" />
                                 My Dashboard
@@ -339,7 +339,7 @@ export default function UserDashboard({ onSave } = {}) {
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-300"
                             >
                                 <FiLogOut className="h-4 w-4" aria-hidden="true" />
                                 Logout
@@ -385,7 +385,7 @@ export default function UserDashboard({ onSave } = {}) {
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current?.click()}
-                                    className="rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                    className="rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer"
                                 >
                                     Change Photo
                                 </button>
@@ -504,7 +504,7 @@ export default function UserDashboard({ onSave } = {}) {
                                             <button
                                                 type="button"
                                                 onClick={openAddAddress}
-                                                className="inline-flex items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                                className="inline-flex items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer"
                                             >
                                                 <FiPlus className="h-4 w-4" aria-hidden="true" />
                                                 Add Address
@@ -627,14 +627,14 @@ export default function UserDashboard({ onSave } = {}) {
                                                 <button
                                                     type="button"
                                                     onClick={saveAddress}
-                                                    className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                                                    className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 cursor-pointer"
                                                 >
                                                     Save Address
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setEditor(null)}
-                                                    className="rounded-lg border border-blue-600 px-6 py-2 text-sm font-semibold text-blue-700 hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                                                    className="rounded-lg border border-blue-600 px-6 py-2 text-sm font-semibold text-blue-700 hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 cursor-pointer"
                                                 >
                                                     Cancel
                                                 </button>
@@ -687,14 +687,14 @@ export default function UserDashboard({ onSave } = {}) {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => deleteAddress(address.id)}
-                                                                    className="text-red-600 hover:underline focus:outline-none focus:ring-2 focus:ring-red-300"
+                                                                    className="text-red-600 hover:underline focus:outline-none focus:ring-2 focus:ring-red-300 cursor-pointer"
                                                                 >
                                                                     Yes, delete
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setConfirmDeleteId(null)}
-                                                                    className="text-slate-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                                                    className="text-slate-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer"
                                                                 >
                                                                     Keep
                                                                 </button>
@@ -704,7 +704,7 @@ export default function UserDashboard({ onSave } = {}) {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => openEditAddress(address)}
-                                                                    className="inline-flex items-center gap-1.5 text-blue-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                                                    className="inline-flex items-center gap-1.5 text-blue-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer"
                                                                 >
                                                                     <FiEdit className="h-4 w-4" aria-hidden="true" />
                                                                     Edit
@@ -715,7 +715,7 @@ export default function UserDashboard({ onSave } = {}) {
                                                                         setEditor(null)
                                                                         setConfirmDeleteId(address.id)
                                                                     }}
-                                                                    className="inline-flex items-center gap-1.5 text-red-600 hover:underline focus:outline-none focus:ring-2 focus:ring-red-300"
+                                                                    className="inline-flex items-center gap-1.5 text-red-600 hover:underline focus:outline-none focus:ring-2 focus:ring-red-300 cursor-pointer"
                                                                 >
                                                                     <FiTrash2 className="h-4 w-4" aria-hidden="true" />
                                                                     Delete
@@ -724,7 +724,7 @@ export default function UserDashboard({ onSave } = {}) {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => makeDefault(address.id)}
-                                                                        className="text-slate-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300"
+                                                                        className="text-slate-600 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer"
                                                                     >
                                                                         Set as default
                                                                     </button>
@@ -741,14 +741,14 @@ export default function UserDashboard({ onSave } = {}) {
                                 <div className="mt-8 flex flex-wrap items-center gap-3">
                                     <button
                                         type="submit"
-                                        className="rounded-lg bg-blue-600 px-7 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                                        className="rounded-lg bg-blue-600 px-7 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 cursor-pointer"
                                     >
                                         Update Profile
                                     </button>
                                     <button
                                         type="button"
                                         onClick={handleCancel}
-                                        className="rounded-lg border border-blue-600 px-7 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+                                        className="rounded-lg border border-blue-600 px-7 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2 cursor-pointer"
                                     >
                                         Cancel
                                     </button>

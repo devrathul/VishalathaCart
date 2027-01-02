@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router"
 import { useDispatch, useSelector } from "react-redux"
 import { FaHeart } from "react-icons/fa6"
+import { GiShoppingCart } from "react-icons/gi";
 import { setWishlist } from "../../features/wishlist/wishlistSlice"
 import { addCartItem } from "../../services/cartServices";
 import { setCart } from "../../features/cart/cartSlice"
@@ -38,7 +39,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
         try {
             const response = isWishlisted
                 ? await removeWishlistProduct(productId)
-                : await addWishlistProduct(productId);
+                : await addWishlistProduct(productId, products.selectedColor || products.colors?.[0] || "");
             dispatch(setWishlist(response.wishlist));
         } catch (error) {
             setWishlistActionError(error.message || "Unable to update your wishlist.");
@@ -75,8 +76,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
             const cart = await addCartItem({
                 product: productId,
                 quantity: 1,
-                selectedColor: "",
-                selectedVariant: ""
+                selectedColor: products.selectedColor || products.colors?.[0] || "",
             });
 
             dispatch(setCart(cart.items ?? []))
@@ -98,7 +98,7 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                         <button
                             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                             aria-pressed={isWishlisted}
-                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl shadow-sm disabled:cursor-wait disabled:opacity-60 ${isWishlisted ? 'text-rose-500' : 'text-[#092b62]'}`}
+                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl shadow-sm disabled:cursor-wait disabled:opacity-60 cursor-pointer ${isWishlisted ? 'text-rose-500' : 'text-[#092b62]'}`}
                             disabled={isUpdatingWishlist}
                             onClick={handleWishlistClick}
                             type="button"
@@ -106,7 +106,11 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                             <FaHeart />
                         </button>
                     </div>
-                    <Link to={`/product/${products._id}`} className="flex flex-col items-center gap-3">
+                    <Link
+                        to={`/product/${products._id}`}
+                        state={products.selectedColor ? { selectedColor: products.selectedColor } : null}
+                        className="flex flex-col items-center gap-3"
+                    >
                         <img
                             src={products.image}
                             alt={products.name}
@@ -139,12 +143,12 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                     onClick={() => handleAddToCart(products._id)}
                     type="button"
                 >
-                    <span className="text-xl">🛒</span>
+                    <span className="text-xl"><GiShoppingCart /></span>
                     Add to Cart
                 </button>
                 {showRemoveAction && (
                     <button
-                        className="mt-2 w-full rounded-md border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"
+                        className="mt-2 w-full rounded-md border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60 cursor-pointer"
                         disabled={isUpdatingWishlist}
                         onClick={handleRemoveFromWishlist}
                         type="button"

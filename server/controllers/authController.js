@@ -48,7 +48,13 @@ const onIsUsers = async (req, res) => {
         }
 
         return res.status(200).json({
-            data: user
+            data: {
+                id: user._id.toString(),
+                email: user.email,
+                phone: user.phone,
+                photo: user.photo,
+                role: user.role,
+            },
         })
     } catch (error) {
         console.log(error)
@@ -92,6 +98,7 @@ const login = async (req, res) => {
                 id: user._id.toString(),
                 firstname: user.firstname,
                 lastname: user.lastname,
+                photo: user.photo,
                 role: user.role,
             },
         })
