@@ -4,20 +4,26 @@ import { Link } from 'react-router'
 
 const Wishlist = () => {
     const user = useSelector(state => state.auth.user);
-    const products = useSelector(state => state.productList.value)
-    const wishlistIds = useSelector(state => state.wishlists.value)
-    const wishlistedProducts = products.filter(product => wishlistIds.includes(product.id))
+    const { products: wishlistedProducts, loading, error } = useSelector(state => state.wishlists)
     const isLoggedIn = Boolean(user);
 
     return (
         <section className="py-10">
             <h1 className="mb-6 text-2xl font-bold text-[#092f5d]">My Wishlist</h1>
             {isLoggedIn ? (
-                wishlistedProducts.length > 0 ? (
+                loading ? (
+                    <p role="status" className="rounded-xl border border-blue-100 bg-white py-12 text-center text-sm text-slate-500">
+                        Loading your wishlist...
+                    </p>
+                ) : error ? (
+                    <p role="alert" className="rounded-xl border border-red-200 bg-white py-12 text-center text-sm text-red-600">
+                        {error}
+                    </p>
+                ) : wishlistedProducts.length > 0 ? (
                     <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 xl:grid-cols-4">
                         {wishlistedProducts.map(product => (
                             <ProductCard
-                                key={product.id}
+                                key={product._id}
                                 products={product}
                                 showRemoveAction
                             />

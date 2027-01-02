@@ -1,32 +1,63 @@
 import { Link, useNavigate } from "react-router"
 import { useDispatch, useSelector } from "react-redux"
 import { FaHeart } from "react-icons/fa6"
-import { removeFromWishList, toggleWishlist } from "../../features/wishlist/wishlistSlice"
+import { setWishlist } from "../../features/wishlist/wishlistSlice"
 import { addCartItem } from "../../services/cartServices";
 import { setCart } from "../../features/cart/cartSlice"
 import { useState } from 'react'
 import Rating from "../common/Rating"
+import { addWishlistProduct, removeWishlistProduct } from "../../services/userServices"
 
 const ProductCard = ({ products, showRemoveAction = false }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const [isAdding, setIsAdding] = useState(false);
     const [cartActionError, setCartActionError] = useState("");
+    const [wishlistActionError, setWishlistActionError] = useState("");
+    const [isUpdatingWishlist, setIsUpdatingWishlist] = useState(false);
     console.log(isAdding)
     console.log(cartActionError)
 
     const wishlistIds = useSelector(state => state.wishlists.value)
     const user = useSelector(state => state.auth.user)
 
-    const isWishlisted = wishlistIds.includes(products._id)
+    const productId = String(products._id ?? products.id)
+    const isWishlisted = wishlistIds.includes(productId)
 
     const isLoggedIn = Boolean(user);
 
-    const handleWishlistClick = () => {
-        if (isLoggedIn) {
-            dispatch(toggleWishlist(products.id))
-        } else {
+    const handleWishlistClick = async () => {
+        if (!isLoggedIn) {
             navigate('/login')
+            return
+        }
+
+        setWishlistActionError("");
+        setIsUpdatingWishlist(true);
+
+        try {
+            const response = isWishlisted
+                ? await removeWishlistProduct(productId)
+                : await addWishlistProduct(productId);
+            dispatch(setWishlist(response.wishlist));
+        } catch (error) {
+            setWishlistActionError(error.message || "Unable to update your wishlist.");
+        } finally {
+            setIsUpdatingWishlist(false);
+        }
+    }
+
+    const handleRemoveFromWishlist = async () => {
+        setWishlistActionError("");
+        setIsUpdatingWishlist(true);
+
+        try {
+            const response = await removeWishlistProduct(productId);
+            dispatch(setWishlist(response.wishlist));
+        } catch (error) {
+            setWishlistActionError(error.message || "Unable to remove this product from your wishlist.");
+        } finally {
+            setIsUpdatingWishlist(false);
         }
     }
 
@@ -67,7 +98,8 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                         <button
                             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                             aria-pressed={isWishlisted}
-                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl shadow-sm ${isWishlisted ? 'text-rose-500' : 'text-[#092b62]'}`}
+                            className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl shadow-sm disabled:cursor-wait disabled:opacity-60 ${isWishlisted ? 'text-rose-500' : 'text-[#092b62]'}`}
+                            disabled={isUpdatingWishlist}
                             onClick={handleWishlistClick}
                             type="button"
                         >
@@ -112,12 +144,18 @@ const ProductCard = ({ products, showRemoveAction = false }) => {
                 </button>
                 {showRemoveAction && (
                     <button
-                        className="mt-2 w-full rounded-md border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 cusror-pointer"
-                        onClick={() => dispatch(removeFromWishList(products._id))}
+                        className="mt-2 w-full rounded-md border border-rose-200 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"
+                        disabled={isUpdatingWishlist}
+                        onClick={handleRemoveFromWishlist}
                         type="button"
                     >
-                        Remove from wishlist
+                        {isUpdatingWishlist ? "Updating..." : "Remove from wishlist"}
                     </button>
+                )}
+                {wishlistActionError && (
+                    <p role="alert" className="mt-2 text-sm text-red-600">
+                        {wishlistActionError}
+                    </p>
                 )}
             </div>
         </div>

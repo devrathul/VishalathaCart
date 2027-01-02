@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
-import { toggleWishlist } from '../../features/wishlist/wishlistSlice'
+import { setWishlist } from '../../features/wishlist/wishlistSlice'
 import { setCart } from "../../features/cart/cartSlice"
 import { getProductById } from '../../services/commonServices';
 import { addCartItem } from "../../services/cartServices";
+import { addWishlistProduct, removeWishlistProduct } from "../../services/userServices";
 
 
 import {
@@ -42,6 +43,8 @@ const ProductDetailsContent = ({ product }) => {
     const navigate = useNavigate()
     const [isAdding, setIsAdding] = useState(false);
     const [cartActionError, setCartActionError] = useState("");
+    const [wishlistActionError, setWishlistActionError] = useState("");
+    const [isUpdatingWishlist, setIsUpdatingWishlist] = useState(false);
     const user = useSelector(state => state.auth.user)
     const wishlistIds = useSelector(state => state.wishlists.value)
     const [activeTab, setActiveTab] = useState('Description')
@@ -49,14 +52,28 @@ const ProductDetailsContent = ({ product }) => {
     const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || '')
     const [selectedVariant, setSelectedVariant] = useState(product?.storage?.[0] || product?.sizes?.[0] || '')
     //const [selectedImage, setSelectedImage] = useState(product?.image || '')
-    const isWishlisted = wishlistIds.includes(product.id)
+    const productId = String(product._id ?? product.id)
+    const isWishlisted = wishlistIds.includes(productId)
     const isLoggedIn = Boolean(user);
 
-    const handleWishlistClick = () => {
-        if (isLoggedIn) {
-            dispatch(toggleWishlist(product._id))
-        } else {
+    const handleWishlistClick = async () => {
+        if (!isLoggedIn) {
             navigate('/login')
+            return
+        }
+
+        setWishlistActionError("");
+        setIsUpdatingWishlist(true);
+
+        try {
+            const response = isWishlisted
+                ? await removeWishlistProduct(productId)
+                : await addWishlistProduct(productId);
+            dispatch(setWishlist(response.wishlist));
+        } catch (error) {
+            setWishlistActionError(error.message || "Unable to update your wishlist.");
+        } finally {
+            setIsUpdatingWishlist(false);
         }
     }
 
@@ -134,7 +151,8 @@ const ProductDetailsContent = ({ product }) => {
                         <button
                             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                             aria-pressed={isWishlisted}
-                            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-xl text-[#123e70]"
+                            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-xl text-[#123e70] disabled:cursor-wait disabled:opacity-60"
+                            disabled={isUpdatingWishlist}
                             onClick={handleWishlistClick}
                             type="button"
                         >
@@ -227,7 +245,8 @@ const ProductDetailsContent = ({ product }) => {
                             <FaCartShopping /> Add to Cart
                         </button>
                         <button
-                            className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold transition ${isWishlisted ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-blue-500 text-blue-600 hover:bg-blue-50'}`}
+                            className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold transition disabled:cursor-wait disabled:opacity-60 ${isWishlisted ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-blue-500 text-blue-600 hover:bg-blue-50'}`}
+                            disabled={isUpdatingWishlist}
                             onClick={handleWishlistClick}
                             type="button"
                         >
@@ -238,7 +257,10 @@ const ProductDetailsContent = ({ product }) => {
                         </button>
                     </div>
 
-                    <div className='mt-4'>{cartActionError && <p role="alert">{cartActionError}</p>}</div>
+                    <div className='mt-4'>
+                        {cartActionError && <p role="alert">{cartActionError}</p>}
+                        {wishlistActionError && <p role="alert" className="text-red-600">{wishlistActionError}</p>}
+                    </div>
                 </div>
             </section>
 

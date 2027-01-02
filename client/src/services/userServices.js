@@ -69,3 +69,30 @@ export const updateUserProfile = async (formData) => {
         throw error.response?.data ?? { message: error.message };
     }
 };
+
+export const getWishlist = async () => {
+    try {
+        const response = await axiosInstance.get("/api/wishlist");
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const addWishlistProduct = async (productId) => {
+    try {
+        const response = await axiosInstance.post(`/api/wishlist/${productId}`);
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};
+
+export const removeWishlistProduct = async (productId) => {
+    try {
+        const response = await axiosInstance.delete(`/api/wishlist/${productId}`);
+        return response.data;
+    } catch (error) {
+        throw error.response?.data ?? { message: error.message };
+    }
+};

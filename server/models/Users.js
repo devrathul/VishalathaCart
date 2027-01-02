@@ -104,6 +104,13 @@ const userSchema = new mongoose.Schema(
             type: [savedAddressSchema],
             default: []
         },
+        wishlist: {
+            type: [{
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Product"
+            }],
+            default: []
+        },
     }, { timestamps: true },
 );
 

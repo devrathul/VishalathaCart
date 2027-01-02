@@ -3,27 +3,38 @@ import { createSlice } from '@reduxjs/toolkit'
 export const wishlistSlice = createSlice({
     name: 'wishlists',
     initialState: {
-        value: []
+        value: [],
+        products: [],
+        loading: false,
+        error: '',
     },
     reducers: {
-        addToWishList: (state, action) => {
-            const productId = action.payload
-            if (!state.value.includes(productId)) {
-                state.value.push(productId)
-            }
+        setWishlist: (state, action) => {
+            const products = Array.isArray(action.payload) ? action.payload : []
+            state.products = products
+            state.value = products.map(product => String(product._id ?? product.id))
+            state.error = ''
         },
-        removeFromWishList: (state, action) => {
-            state.value = state.value.filter(productId => productId !== action.payload)
+        setWishlistLoading: (state, action) => {
+            state.loading = action.payload
         },
-        toggleWishlist: (state, action) => {
-            const productId = action.payload
-            state.value = state.value.includes(productId)
-                ? state.value.filter(id => id !== productId)
-                : [...state.value, productId]
-        }
+        setWishlistError: (state, action) => {
+            state.error = action.payload
+        },
+        clearWishlist: (state) => {
+            state.value = []
+            state.products = []
+            state.loading = false
+            state.error = ''
+        },
     }
 })
 
-export const { addToWishList, removeFromWishList, toggleWishlist } = wishlistSlice.actions
+export const {
+    setWishlist,
+    setWishlistLoading,
+    setWishlistError,
+    clearWishlist,
+} = wishlistSlice.actions
 
 export default wishlistSlice.reducer

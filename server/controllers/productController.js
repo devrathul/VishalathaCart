@@ -31,7 +31,7 @@ const addProduct = async (req, res) => {
             return res.status(400).json({ message: "Image is required" });
         }
 
-        const { name, year, brand, category, subcategory, sku, price, originalPrice, discount, rating, stock, status, isFeatured, isNew, isBestSeller, colors, specifications, description
+        const { name, year, brand, category, subcategory, sku, price, originalPrice, discount, rating, stock, status, isFeatured, isNewOrUsed, isBestSeller, colors, specifications, description
         } = req.body
 
 
@@ -57,7 +57,7 @@ const addProduct = async (req, res) => {
             stock,
             status,
             isFeatured,
-            isNew,
+            isNewOrUsed,
             isBestSeller,
             colors: parsedColors,
             specifications: parsedSpecifications,
@@ -80,7 +80,7 @@ const updateProduct = async (req, res) => {
             return res.status(404).json({ message: 'Product not found' });
         }
 
-        const { name, year, brand, category, subcategory, sku, price, originalPrice, discount, rating, stock, status, isFeatured, isNew, isBestSeller, colors, specifications, description
+        const { name, year, brand, category, subcategory, sku, price, originalPrice, discount, rating, stock, status, isFeatured, isNewOrUsed, isBestSeller, colors, specifications, description
         } = req.body
 
         const parsedSpecifications = parseSpecifications(specifications);
@@ -99,7 +99,7 @@ const updateProduct = async (req, res) => {
         product.stock = stock;
         product.status = status;
         product.isFeatured = isFeatured;
-        product.isNew = isNew;
+        product.isNewOrUsed = isNewOrUsed;
         product.isBestSeller = isBestSeller;
         product.colors = parsedColors;
         product.specifications = parsedSpecifications;

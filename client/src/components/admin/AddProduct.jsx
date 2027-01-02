@@ -22,7 +22,7 @@ const emptyFormState = {
     stock: '',
     status: 'active',
     isFeatured: false,
-    isNew: false,
+    isNewOrUsed: false,
     isBestSeller: false,
     description: ''
 }
@@ -238,7 +238,7 @@ const ProductForm = ({ productId, productToEdit }) => {
                 stock: Number(formData.stock),
                 status: formData.status ?? 'active',
                 isFeatured: Boolean(formData.isFeatured),
-                isNew: Boolean(formData.isNew),
+                isNewOrUsed: Boolean(formData.isNewOrUsed),
                 isBestSeller: Boolean(formData.isBestSeller),
                 colors: cleanedColors,
                 description: (formData.description ?? '').trim(),
@@ -490,8 +490,8 @@ const ProductForm = ({ productId, productToEdit }) => {
 
                             <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
                                 <label className="flex cursor-pointer items-center gap-2 text-xs text-[#6487b8]">
-                                    <input type="checkbox" id="isNew" checked={formData.isNew} name="isNew" onChange={handleInputChange} className="h-4 w-4" />
-                                    Is New
+                                    <input type="checkbox" id="isNewOrUsed" checked={formData.isNewOrUsed} name="isNewOrUsed" onChange={handleInputChange} className="h-4 w-4" />
+                                    Is New or Used Product
                                 </label>
                                 <label className="flex cursor-pointer items-center gap-2 text-xs text-[#6487b8]">
                                     <input type="checkbox" id="isBestSeller" checked={formData.isBestSeller} name="isBestSeller" onChange={handleInputChange} className="h-4 w-4" />

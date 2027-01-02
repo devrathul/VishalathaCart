@@ -70,7 +70,7 @@ const productSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    isNew: {
+    isNewOrUsed: {
         type: Boolean,
         default: false
     },
