@@ -20,16 +20,17 @@ const ProductPriceRange = () => {
 
 
     return (
-        <div className="border-b border-slate-100 py-4">
+        <div className="border-b border-slate-100 py-1">
             <button
                 type="button"
                 onClick={() => setIsOpen(open => !open)}
                 aria-expanded={isOpen}
                 aria-controls={`price${priceOptionsId}`}
-                className="cursor-pointer mb-3 flex w-full items-center justify-between text-left text-sm font-bold text-[#124477]"
+                className="cursor-pointer my-2 flex w-full items-center justify-between text-left text-sm font-bold text-[#124477]"
             >
-                <span>Price</span>
-                <span aria-hidden="true">{isOpen ? '⌃' : '⌄'}</span>
+                <div className="flex w-full items-center justify-between text-sm font-bold text-[#124477]">
+                    <span>Price</span><span aria-hidden="true">{isOpen ? '⌃' : '⌄'}</span>
+                </div>
             </button>
 
             <div
